@@ -318,6 +318,9 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 .dropitem:hover,.dropitem:focus-visible{background:var(--green);color:#f1d78e;border-color:#b8944e;transform:translateY(-1px);box-shadow:0 5px 14px #123b2c18}
 .dropitem:focus-visible{outline:3px solid #c7a85d;outline-offset:2px}
 @media(max-width:600px){.dropdown{padding:10px;gap:7px}.dropitem{font-size:12px;padding:9px 13px;border-radius:999px;margin-bottom:7px}}
+
+/* Render opened homepage submenus above the horizontally scrollable navigation. */
+.dropdown.nav-portal{display:block!important;position:fixed!important;z-index:1000;min-width:0;max-width:calc(100vw - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;white-space:normal;}
 </style></head><body>
 <header class="top"><div class="brand"><div class="mark">☪</div><div><strong data-home-text="header_title">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small data-home-text="header_subtitle">শায়লা আকরাম কেন্দ্রীয় ফাউন্ডেশন</small></div></div><span class="lang" aria-label="বাংলা প্রধান সংস্করণ" data-home-text="header_language">বাংলা ওয়েবসাইট</span></header>
 <div class="navwrap"><nav class="nav" id="nav" aria-label="প্রধান মেনু"></nav></div>
@@ -431,7 +434,41 @@ const bnDigits=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'
 const $=id=>document.getElementById(id);
 function safeMenuTarget(value){const v=String(value||'').trim();if(/^#page-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v))return v;if(/^#module-\d+$/.test(v))return v;if(/^\.\/[A-Za-z0-9._/-]+$/.test(v)||/^\/[A-Za-z0-9._/-]+$/.test(v))return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch(_){return null}}
 function navigateMenuTarget(value){const target=safeMenuTarget(value);if(!target)return;if(target.startsWith('#page-')){openPublishedPage(target.slice(6))}else if(target.startsWith('#module-')){const id=Number(target.replace('#module-',''));openModule(id)}else if(target.startsWith('https://')){window.open(target,'_blank','noopener,noreferrer')}else{location.href=target}}
-function renderNav(){const root=$('nav');root.innerHTML='';menuGroups.forEach((m,i)=>{const w=document.createElement('div');w.className='navitem';const entries=[...(m.items||[]),...(m.ids||[]).map(id=>({id,name:modules.find(z=>z.n===id)?.name})).filter(x=>x.name)];const b=document.createElement('button');b.className='navbtn';b.textContent=m.name;b.onclick=()=>{document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('open'));if(i===0){showHome();return}if(!entries.length&&m.url){navigateMenuTarget(m.url);return}w.classList.toggle('open')};w.appendChild(b);if(entries.length||m.url){const d=document.createElement('div');d.className='dropdown';if(m.url){const a=document.createElement('a');a.className='dropitem';a.textContent=m.name+' — পৃষ্ঠা খুলুন';a.href=safeMenuTarget(m.url)||'#';a.onclick=e=>{e.preventDefault();navigateMenuTarget(m.url)};d.appendChild(a)}entries.forEach(entry=>{if(entry.id){const q=document.createElement('button');q.className='dropitem';q.textContent=entry.name;q.onclick=()=>openModule(entry.id);d.appendChild(q)}else{const a=document.createElement('a');a.className='dropitem';a.textContent=entry.name;const target=safeMenuTarget(entry.url);a.href=target||'#';a.onclick=e=>{if(!target){e.preventDefault();return}if(target.startsWith('#module-')||target.startsWith('#page-')){e.preventDefault();navigateMenuTarget(target)}else if(target.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer'}};d.appendChild(a)}});w.appendChild(d)}root.appendChild(w)})}
+function placeMenuDropdown(button,dropdown){
+ const rect=button.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ const width=Math.min(320,vw-16),left=Math.max(8,Math.min(rect.left,vw-width-8));
+ let top=rect.bottom+6,maxHeight=Math.max(120,Math.min(vh*.65,vh-top-8));
+ if(maxHeight<180){maxHeight=Math.max(120,Math.min(vh*.65,rect.top-16));top=Math.max(8,rect.top-maxHeight-6)}
+ dropdown.style.left=left+'px';dropdown.style.top=top+'px';dropdown.style.width=width+'px';dropdown.style.maxHeight=maxHeight+'px';
+}
+function renderNav(){
+ const root=$('nav');document.querySelectorAll('.dropdown.nav-portal').forEach(x=>x.remove());root.innerHTML='';
+ menuGroups.forEach((m,i)=>{
+  const w=document.createElement('div');w.className='navitem';
+  const entries=[...(m.items||[]),...(m.ids||[]).map(id=>({id,name:modules.find(z=>z.n===id)?.name})).filter(x=>x.name)];
+  const b=document.createElement('button');b.className='navbtn';b.textContent=m.name;
+  b.setAttribute('aria-haspopup',entries.length||m.url?'true':'false');b.setAttribute('aria-expanded','false');
+  b.onclick=()=>{
+   const wasOpen=w.classList.contains('open');closeMenus();
+   if(i===0){showHome();return}
+   if(!entries.length&&m.url){navigateMenuTarget(m.url);return}
+   if(wasOpen)return;
+   w.classList.add('open');b.setAttribute('aria-expanded','true');
+   const d=w.querySelector('.dropdown');if(d){d.classList.add('nav-portal');document.body.appendChild(d);placeMenuDropdown(b,d);d.style.display='block'}
+  };
+  w.appendChild(b);
+  if(entries.length||m.url){
+   const d=document.createElement('div');d.className='dropdown';
+   if(m.url){const a=document.createElement('a');a.className='dropitem';a.textContent=m.name+' — পৃষ্ঠা খুলুন';a.href=safeMenuTarget(m.url)||'#';a.onclick=e=>{e.preventDefault();navigateMenuTarget(m.url)};d.appendChild(a)}
+   entries.forEach(entry=>{
+    if(entry.id){const q=document.createElement('button');q.className='dropitem';q.textContent=entry.name;q.onclick=()=>openModule(entry.id);d.appendChild(q)}
+    else{const a=document.createElement('a');a.className='dropitem';a.textContent=entry.name;const target=safeMenuTarget(entry.url);a.href=target||'#';a.onclick=e=>{if(!target){e.preventDefault();return}if(target.startsWith('#module-')||target.startsWith('#page-')){e.preventDefault();navigateMenuTarget(target)}else if(target.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer'}};d.appendChild(a)}
+   });
+   w.appendChild(d)
+  }
+  root.appendChild(w)
+ })
+}
 function applyAdminMenuRecords(records){const items=(records||[]).filter(r=>r.module_key==='m08'&&r.data?.public_display===true&&r.data?.visibility==='প্রকাশিত'&&String(r.data?.menu_label||'').trim()).sort((a,b)=>Number(a.data?.menu_order||999)-Number(b.data?.menu_order||999));if(!items.length)return;items.forEach(r=>{const d=r.data||{},name=String(d.menu_label).trim(),parent=String(d.parent_menu||'').trim(),url=String(d.target_url||'').trim();if(d.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'){const group=menuGroups.find(x=>x.name===parent);if(group){group.name=name;if(url)group.url=url}return}if(!parent){let group=menuGroups.find(x=>x.name===name);if(!group){group={name,ids:[],items:[]};menuGroups.push(group)}if(url)group.url=url;return}let group=menuGroups.find(x=>x.name===parent);if(!group){group={name:parent,ids:[],items:[]};menuGroups.push(group)}group.items=group.items||[];group.items.push({name,url})});renderNav()}
 function moduleGuidance(m,item,i){
  const t=(m.name+' '+item+' '+m.desc).toLowerCase();
@@ -486,9 +523,9 @@ function openPublishedPage(slug){
  history.replaceState(null,'','#page-'+key);window.scrollTo({top:0,behavior:'smooth'});closeMenus();
 }
 function openModule(n){const m=modules.find(x=>x.n===n);if(!m)return;activeModule=n;$('home').classList.add('hidden');$('detail').classList.remove('hidden');$('crumb').textContent='মডিউল '+bnDigits(m.n)+' / '+m.name;$('detailGroup').textContent='সাকছিপাড়া শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ · প্রকাশিত তথ্য';$('detailTitle').textContent=m.name;$('detailDesc').textContent=m.desc;const root=$('detailItems');root.replaceChildren();if(n===13){$('detailTitle').textContent='দান ও অনুদান';$('detailDesc').textContent='ব্যাংক, বিকাশ, নগদ ও বাংলা QR কোডের মাধ্যমে মসজিদে অনুদান পাঠান।';import('./donation-public.js?v=20261129-separate-payment-entries1').then(({renderDonationPublicPage})=>renderDonationPublicPage(root)).catch(error=>{root.textContent='অনুদানের তথ্য লোড করা যায়নি: '+(error?.message||String(error))});$('detailPending').textContent='শুধু অ্যাডমিন প্যানেলে প্রকাশিত ও যাচাইকৃত পেমেন্ট তথ্য এখানে দেখানো হয়।';history.replaceState(null,'','#module-'+n);window.scrollTo({top:0,behavior:'smooth'});closeMenus();return;}m.items.forEach((item,i)=>{const c=document.createElement('article');c.className='detailcard';const h=document.createElement('h3');h.textContent=item;c.appendChild(h);const p=document.createElement('p');p.textContent=moduleGuidance(m,item,i);c.appendChild(p);root.appendChild(c)});renderPublishedModuleRecords(n);$('detailPending').textContent='তথ্য প্রকাশের নীতি: প্রতিটি মডিউলের বিষয়ভিত্তিক নির্দেশনা দেওয়া হয়েছে। বাস্তব ব্যক্তি-পরিচয়, ফোন নম্বর, সময়সূচি, তারিখ, অর্থের পরিমাণ, কমিটির নাম, প্রকল্পের অগ্রগতি বা অন্য কোনো স্থানীয় তথ্য দায়িত্বশীল কর্তৃপক্ষের যাচাই ও অনুমোদন ছাড়া প্রকাশ করা হবে না।';history.replaceState(null,'','#module-'+n);window.scrollTo({top:0,behavior:'smooth'});closeMenus()}
-function closeMenus(){document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('open'))}
+function closeMenus(){document.querySelectorAll('.navitem').forEach(x=>{x.classList.remove('open');const b=x.querySelector('.navbtn');if(b)b.setAttribute('aria-expanded','false')});document.querySelectorAll('.dropdown.nav-portal').forEach(x=>{x.style.display='none'})}
 function showHome(){$('detail').classList.add('hidden');$('home').classList.remove('hidden');history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'});closeMenus()}
-document.addEventListener('click',e=>{if(!e.target.closest('.navitem'))closeMenus()});$('year').textContent=new Date().getFullYear();
+document.addEventListener('click',e=>{if(!e.target.closest('.navitem,.dropdown.nav-portal'))closeMenus()});window.addEventListener('resize',closeMenus);window.addEventListener('scroll',closeMenus,{passive:true});$('year').textContent=new Date().getFullYear();
 let prayerRenderVersion=0;
 const prayerBn=value=>String(value??'').replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
 const dhakaDateParts=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
