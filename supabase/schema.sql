@@ -638,7 +638,7 @@ on conflict (id) do nothing;
 -- Website-owned donation information, completely separate from Accounts payment methods.
 create table if not exists public.site_donation_payment_options (
   id uuid primary key default gen_random_uuid(),
-  method_type text not null check (method_type in ('bkash','nagad','bank','qr')),
+  method_type text not null check (method_type in ('bkash','rocket','nagad','bank','qr')),
   provider_name text not null check (length(trim(provider_name)) > 0),
   holder_name text,
   holder_role text,
@@ -657,7 +657,7 @@ create table if not exists public.site_donation_payment_options (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint site_donation_payment_contact_check check (
-    (method_type in ('bkash','nagad') and coalesce(phone_number,'') <> '')
+    (method_type in ('bkash','rocket','nagad') and coalesce(phone_number,'') <> '')
     or (method_type='bank' and coalesce(account_number,'') <> '')
     or (method_type='qr' and coalesce(qr_image_url,'') like 'https://%')
   ),
@@ -665,9 +665,7 @@ create table if not exists public.site_donation_payment_options (
 );
 create index if not exists site_donation_payment_public_order_idx
   on public.site_donation_payment_options (method_type,is_public,is_active,sort_order,created_at desc);
-create unique index if not exists site_donation_single_public_qr_idx
-  on public.site_donation_payment_options ((method_type))
-  where method_type='qr' and is_active=true and is_public=true;
+-- Multiple active and published QR codes are supported; no unique QR constraint.
 
 alter table public.site_donation_payment_options enable row level security;
 drop policy if exists site_donation_public_read on public.site_donation_payment_options;
