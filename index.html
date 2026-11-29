@@ -445,7 +445,7 @@ function renderNav(){
  const root=$('nav');document.querySelectorAll('.dropdown.nav-portal').forEach(x=>x.remove());root.innerHTML='';
  menuGroups.forEach((m,i)=>{
   const w=document.createElement('div');w.className='navitem';
-  const entries=[...(m.items||[]),...(m.ids||[]).map(id=>({id,name:modules.find(z=>z.n===id)?.name})).filter(x=>x.name)];
+  const entries=[...(m.items||[]),...(m.ids||[]).map(id=>({id,name:modules.find(z=>z.n===id)?.name})).filter(x=>x.name)];let dropdownNode=null;
   const b=document.createElement('button');b.className='navbtn';b.textContent=m.name;
   b.setAttribute('aria-haspopup',entries.length||m.url?'true':'false');b.setAttribute('aria-expanded','false');
   b.onclick=()=>{
@@ -454,11 +454,11 @@ function renderNav(){
    if(!entries.length&&m.url){navigateMenuTarget(m.url);return}
    if(wasOpen)return;
    w.classList.add('open');b.setAttribute('aria-expanded','true');
-   const d=w.querySelector('.dropdown');if(d){d.classList.add('nav-portal');document.body.appendChild(d);placeMenuDropdown(b,d);d.style.display='block'}
+   const d=dropdownNode;if(d){d.classList.add('nav-portal');document.body.appendChild(d);placeMenuDropdown(b,d);d.style.display='block'}
   };
   w.appendChild(b);
   if(entries.length||m.url){
-   const d=document.createElement('div');d.className='dropdown';
+   const d=document.createElement('div');d.className='dropdown';dropdownNode=d;
    if(m.url){const a=document.createElement('a');a.className='dropitem';a.textContent=m.name+' — পৃষ্ঠা খুলুন';a.href=safeMenuTarget(m.url)||'#';a.onclick=e=>{e.preventDefault();navigateMenuTarget(m.url)};d.appendChild(a)}
    entries.forEach(entry=>{
     if(entry.id){const q=document.createElement('button');q.className='dropitem';q.textContent=entry.name;q.onclick=()=>openModule(entry.id);d.appendChild(q)}
