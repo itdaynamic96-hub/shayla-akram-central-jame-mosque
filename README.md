@@ -57,3 +57,14 @@ The Admin Panel dashboard layout is controlled by the Super Admin from the **ড
 
 
 Read Aloud supports Arabic and Bengali using installed browser/device voices only via the native Speech Synthesis API. It does not silently fall back to the robotic eSpeak voice: if the requested language voice is unavailable, the player displays a clear message asking the user to install that language's Text-to-Speech voice. Voice quality and availability depend on the operating system and browser.
+
+
+## দান ও অনুদান পেজ
+
+- পাবলিক সাইটের প্রধান মেনুতে **দান ও অনুদান** সরাসরি খোলে; ব্যাংক, বিকাশ, নগদ ও Bangla QR তথ্য ডেটাবেজ থেকে আসে।
+- পেমেন্ট তথ্য পরিচালনা: Accounts Panel → **ব্যাংক ও ক্যাশ** → **পেমেন্ট মাধ্যম ও দান গ্রহণের তথ্য**।
+- ব্যাংক, বিকাশ ও নগদের একাধিক তথ্য যোগ/সম্পাদনা/মুছে ফেলা, সক্রিয়/নিষ্ক্রিয়, ওয়েবসাইটে প্রকাশ/অপ্রকাশ এবং প্রদর্শনের ক্রম নির্ধারণ করা যায়।
+- বিকাশ ও নগদের অ্যাকাউন্টের ধরন Personal/Merchant/Agent হিসেবে নির্ধারণযোগ্য; মসজিদের QR ছবি PNG/JPG/WEBP ফরম্যাটে সর্বোচ্চ ৮ MB।
+- QR ফাইল `site-media/donation-qr/`-এ থাকে। মসজিদের জন্য এক সময়ে সর্বোচ্চ একটি সক্রিয় ও প্রকাশিত Bangla QR রাখা যায়।
+- নতুন পেমেন্ট রেকর্ড `is_public=false` অবস্থায় তৈরি হয়; অ্যাডমিন স্পষ্টভাবে প্রকাশ না করা পর্যন্ত পাবলিক পেজে দেখা যায় না। পাবলিক ডেটা `donation_payment_options` security-invoker view দিয়ে আসে।
+- Migration: `supabase/migrations/20261129150000_donation_public_payment_options.sql`; live project `lmwczibsipczfymhyqba`-এ migration প্রয়োগ করা হয়েছে।
