@@ -236,7 +236,7 @@ using (
  )
 );
 
--- Keep the 500-word Basic-package module allowlist, but include the separately private mosque-member register (m61).
+-- Module records have no fixed module allowlist; RLS and per-user grants control access.
 alter table public.module_records drop constraint if exists module_records_mosque_basic_module_key_check;
 -- No fixed module allowlist: custom module keys are permitted when granted by RLS.
 alter table public.module_records drop constraint if exists module_records_m61_mosque_only_check;
