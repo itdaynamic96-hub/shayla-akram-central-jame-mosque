@@ -9,7 +9,7 @@ alter table public.profiles add constraint profiles_role_check check (role in (
 
 create table if not exists public.admin_module_permissions (
  user_id uuid not null references auth.users(id) on delete cascade,
- module_key text not null check(module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$'),
+ module_key text not null check(module_key ~ '^m[0-9]+$'),
  can_view boolean not null default true,
  can_write boolean not null default false,
  can_approve boolean not null default false,
@@ -267,6 +267,6 @@ create policy "super admins delete module permissions" on public.admin_module_pe
  for delete to authenticated using(public.has_access(array['super_admin'],null));
 
 alter table public.module_records drop constraint if exists module_records_module_key_check;
-alter table public.module_records add constraint module_records_module_key_check check (module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$');
+alter table public.module_records add constraint module_records_module_key_check check (module_key ~ '^m[0-9]+$');
 alter table public.admin_module_permissions drop constraint if exists admin_module_permissions_module_key_check;
-alter table public.admin_module_permissions add constraint admin_module_permissions_module_key_check check (module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$');
+alter table public.admin_module_permissions add constraint admin_module_permissions_module_key_check check (module_key ~ '^m[0-9]+$');
