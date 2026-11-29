@@ -42,7 +42,13 @@ function normalizeDashboardSettings(raw){
  };
 }
 async function loadDashboardSettings(){
- try{const{data,error}=await supabase.from('admin_dashboard_settings').select('settings').eq('id','default').maybeSingle();if(error)throw error;return normalizeDashboardSettings(data?.settings||DASHBOARD_DEFAULTS)}catch(err){console.warn('Dashboard preferences unavailable; using defaults.',err);return normalizeDashboardSettings(DASHBOARD_DEFAULTS)}
+ try{
+  const{data,error}=await supabase.from('admin_dashboard_settings').select('settings').eq('id','default').maybeSingle();if(error)throw error;
+  const{data:display,error:displayError}=await supabase.from('site_display_settings').select('menu_font_size').eq('id','default').maybeSingle();if(displayError)throw displayError;
+  const normalized=normalizeDashboardSettings(data?.settings||DASHBOARD_DEFAULTS);
+  const size=Number(display?.menu_font_size??normalized.menu_font_size??13);
+  return {...normalized,menu_font_size:Number.isFinite(size)?Math.min(20,Math.max(10,size)):13};
+ }catch(err){console.warn('Dashboard preferences unavailable; using defaults.',err);return {...normalizeDashboardSettings(DASHBOARD_DEFAULTS),menu_font_size:13}}
 }
 function dashboardSettingsMarkup(settings){
  const checks=(items,selected,attribute)=>items.map(x=>'<label class="dash-setting-option"><input type="checkbox" '+attribute+'="'+x.key+'" '+(selected.includes(x.key)?'checked':'')+'><span><b>'+escapeHtml(x.label||x.name)+'</b>'+(x.description?'<small>'+escapeHtml(x.description)+'</small>':'')+'</span></label>').join('');
@@ -51,6 +57,7 @@ function dashboardSettingsMarkup(settings){
  '<form id="dashboardSettingsForm"><div class="dash-settings-group"><h4>পরিসংখ্যান কার্ড</h4><div class="dash-settings-grid">'+checks(DASHBOARD_METRICS.map(x=>({key:x.key,label:x.label})),settings.metrics,'data-dash-metric')+'</div></div>'+
  '<div class="dash-settings-group"><h4>ড্যাশবোর্ড বিভাগ</h4><div class="dash-settings-grid">'+checks(DASHBOARD_SECTIONS.map(x=>({key:x.key,label:x.label,description:x.description})),settings.sections,'data-dash-section')+'</div></div>'+
  '<div class="dash-settings-group"><h4>দ্রুত প্রবেশের মডিউল</h4><p class="dash-settings-help">এখানে নির্বাচিত মডিউলগুলোই দ্রুত প্রবেশ অংশে থাকবে। কর্মীর নিজস্ব অনুমতি না থাকলে তার কাছে লিংকটি দেখাবে না।</p><div class="dash-settings-grid dash-settings-modules">'+checks(moduleItems,settings.quick_modules,'data-dash-module')+'</div></div>'+
+ '<div class="dash-settings-group"><h4>ওয়েবসাইটের মূল মেনুর লেখার সাইজ</h4><label for="menuFontSize">ফন্ট সাইজ: <output id="menuFontSizeValue">'+settings.menu_font_size+' px</output></label><input id="menuFontSize" type="range" min="10" max="20" step="1" value="'+settings.menu_font_size+'" style="width:100%;max-width:420px;accent-color:#1e5a40"><p class="dash-settings-help">১০ থেকে ২০ পিক্সেলের মধ্যে সাইজ ছোট-বড় করুন। পরিবর্তন ওয়েবসাইটের মূল মেনুতে প্রযোজ্য হবে।</p></div>'+
  '<div class="dash-settings-actions"><button type="button" id="dashboardSettingsDefaults">ডিফল্ট ফিরিয়ে আনুন</button><button type="submit">পরিবর্তন সংরক্ষণ করুন</button><span id="dashboardSettingsStatus" role="status" aria-live="polite"></span></div></form></section>';
 }
 function bindDashboardSettings(settings){
@@ -63,19 +70,24 @@ function bindDashboardSettings(settings){
   form.querySelectorAll('[data-dash-section]').forEach(x=>x.checked=values.sections.includes(x.getAttribute('data-dash-section')));
   form.querySelectorAll('[data-dash-module]').forEach(x=>x.checked=values.quick_modules.includes(x.getAttribute('data-dash-module')));
  };
- const defaults=$('dashboardSettingsDefaults');if(defaults)defaults.onclick=()=>setChecks(DASHBOARD_DEFAULTS);
+ const sizeInput=$('menuFontSize'),sizeOutput=$('menuFontSizeValue');
+ if(sizeInput&&sizeOutput)sizeInput.oninput=()=>{sizeOutput.textContent=sizeInput.value+' px'};
+ const defaults=$('dashboardSettingsDefaults');if(defaults)defaults.onclick=()=>{setChecks(DASHBOARD_DEFAULTS);if(sizeInput){sizeInput.value='13';if(sizeOutput)sizeOutput.textContent='13 px'}};
  form.onsubmit=async event=>{
   event.preventDefault();const status=$('dashboardSettingsStatus'),save=form.querySelector('button[type="submit"]');
   const next={
    metrics:[...form.querySelectorAll('[data-dash-metric]:checked')].map(x=>x.getAttribute('data-dash-metric')),
    sections:[...form.querySelectorAll('[data-dash-section]:checked')].map(x=>x.getAttribute('data-dash-section')),
-   quick_modules:[...form.querySelectorAll('[data-dash-module]:checked')].map(x=>x.getAttribute('data-dash-module'))
+   quick_modules:[...form.querySelectorAll('[data-dash-module]:checked')].map(x=>x.getAttribute('data-dash-module')),
+   menu_font_size:Math.min(20,Math.max(10,Number($('menuFontSize')?.value||13)))
   };
   if(!next.metrics.length&&!next.sections.length){if(status)status.textContent='অন্তত একটি কার্ড বা বিভাগ চালু রাখুন।';return}
   if(save)save.disabled=true;if(status)status.textContent='সংরক্ষণ হচ্ছে…';
   try{
    const{error}=await supabase.from('admin_dashboard_settings').upsert({id:'default',settings:next,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'id'});
    if(error)throw error;
+   const{error:displayError}=await supabase.from('site_display_settings').upsert({id:'default',menu_font_size:next.menu_font_size,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'id'});
+   if(displayError)throw displayError;
    dashboardSettingsNotice='সফলভাবে সংরক্ষিত হয়েছে।';dashboardSettingsOpen=true;
    await dashboard(renderVersion);
   }catch(error){dashboardSettingsNotice='সংরক্ষণ হয়নি: '+(error.message||'অজানা সমস্যা');if(status)status.textContent=dashboardSettingsNotice;if(save)save.disabled=false}
