@@ -139,6 +139,10 @@ assert 'admin_dashboard_settings' in admin_modules and 'dashboardSettingsToggle'
 assert 'data-dash-metric' in admin_modules and 'data-dash-section' in admin_modules and 'data-dash-module' in admin_modules, 'Admin: dashboard visibility controls are incomplete'
 assert 'admin_dashboard_settings' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8'), 'Admin: dashboard settings schema is missing'
 assert 'super admins update dashboard settings' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8').lower(), 'Admin: dashboard settings must be Super Admin controlled'
+assert 'menu_font_size' in admin_modules and 'site_display_settings' in admin_modules, 'Admin: main menu font size must be editable and persisted'
+assert 'site_display_settings' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8') and 'menu_font_size between 10 and 20' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8'), 'Homepage: menu font size must have a public-readable, bounded settings table'
+assert 'var(--main-menu-font-size,13px)' in (ROOT/'index.html').read_text(encoding='utf-8'), 'Homepage: main menu font size must use the persisted CSS variable'
+assert "from('site_display_settings')" in (ROOT/'index.html').read_text(encoding='utf-8'), 'Homepage: public menu settings must be loaded from Supabase'
 
 # No application-defined character limits on admin-authored text or module record titles.
 admin_module_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
