@@ -100,7 +100,7 @@ print('Static site checks passed: HTML IDs, inline JavaScript syntax, 30 homepag
 admin_modules = (ROOT/'admin-modules.js').read_text(encoding='utf-8')
 module_data = admin_modules.split('const data=[', 1)[1].split('];' + chr(10) + 'const groups=', 1)[0]
 module_count = len(re.findall(r"\['[^']+','[^']+'\]", module_data))
-assert module_count == 87, f'Admin Panel: expected 87 module definitions including 24 detailed Accounts modules, media and YouTube Management modules, found {module_count}'
+assert module_count == 88, f'Admin Panel: expected 88 module definitions including 24 detailed Accounts modules, media, YouTube Management and website donation management modules, found {module_count}'
 subprocess.run(['node','--check','--input-type=module'],input=admin_modules,text=True,capture_output=True,check=True)
 media_module=(ROOT/'mosque-media.js').read_text(encoding='utf-8')
 subprocess.run(['node','--check','--input-type=module'],input=media_module,text=True,capture_output=True,check=True)
@@ -164,7 +164,7 @@ assert '/admin=(m\\d+)/' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'
 assert "check (module_key ~ '^m[0-9]+$');" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permissions migration must not cap module keys at m85'
 assert 'module_records_mosque_basic_module_key_check' in (ROOT/'supabase/migrations/20261129101513_unlimited_module_permissions_and_text.sql').read_text(encoding='utf-8'), 'Migration must remove the legacy module allowlist'
 
-print('Admin Panel checks passed: 86 module definitions, module JS syntax, and RLS migration markers.')
+print('Admin Panel checks passed: 88 module definitions, module JS syntax, and RLS migration markers.')
 
 assert 'staffManager' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: Super Admin account manager is missing'
 assert '৮টি প্রধান বিভাগে' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: staff manager must explain the 8 Accounts groups'
