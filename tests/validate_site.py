@@ -96,11 +96,11 @@ assert 'id="latest-notice-content"' in html and 'id="latest-activity-content"' i
 assert "from('announcements')" in html and "eq('status','published')" in html
 assert 'YOUR-PROJECT' in (ROOT/'supabase-config.js').read_text(encoding='utf-8') or 'https://' in (ROOT/'supabase-config.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
-assert 'bankDatasetUrl' in donation_admin and 'cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory source is missing'
-assert 'filter(x=>x.payable&&Array.isArray(x.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
+assert 'bankDatasetUrls' in donation_admin and 'cdn.jsdelivr.net/gh/MdHRShohel/bd-bank-routing' in donation_admin and 'raw.githubusercontent.com/MdHRShohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory fallback sources are missing'
+assert 'filter(b=>b.payable===true&&Array.isArray(b.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
 assert 'donationProvider" required><option value="">ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: bank name must be selected from a dropdown'
 assert 'donationBranch"><option value="">প্রথমে ব্যাংক নির্বাচন করুন' in donation_admin and "$('donationBranch').required=!!m.bank" in donation_admin, 'Donation: branch must be selected from the chosen bank'
-assert 'accountKinds=' in donation_admin and 'Savings Account' in donation_admin and 'Fixed Deposit Receipt' in donation_admin, 'Donation: account types dropdown is incomplete'
+assert 'accountKinds=' in donation_admin and 'Savings Account' in donation_admin and 'স্থায়ী আমানত (FDR)' in donation_admin and 'Mudaraba Savings' in donation_admin, 'Donation: account types dropdown is incomplete'
 subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
 print('Static site checks passed: HTML IDs, inline JavaScript syntax, 30 homepage slots, and Supabase schema markers.')
 
@@ -503,7 +503,7 @@ assert 'admin_dashboard_settings_updated_by_idx' in hardening_sql, 'Admin dashbo
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert 'dashboardSettingsOpen=true' in admin_modules and 'settingsPanel.hidden=!dashboardSettingsOpen' in admin_modules, 'Dashboard settings panel must remain open after saving'
 assert "dashboardSettingsNotice='সফলভাবে সংরক্ষিত হয়েছে।'" in admin_modules, 'Dashboard save success must remain visible after dashboard rerender'
-assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
 
 # Website Admin: each writable website module has its own concise field schema.
 admin_modules_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
@@ -529,7 +529,7 @@ admin_modules_private=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "['file_url','প্রতিবেদন ফাইল','private-file']" in admin_modules_private, 'Admin reports must use private-file field type'
 assert "supabase.storage.from('private-module-files').createSignedUrl(path,300)" in admin_modules_private, 'Private report downloads must use short-lived signed URLs'
 assert "kind==='video'?52428800" in admin_modules_private, 'Video upload validation must match the 50 MB Storage bucket limit'
-assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
 
 
 # User list loader must retain DOM nodes while Admin shell temporarily detaches legacy panels.
@@ -637,7 +637,7 @@ assert r'/\.(mp4|m4v|mov|webm|ogv|ogg)(?:$)/i' in youtube_js, 'YouTube: direct v
 assert 'চ্যানেল এখনো সংযুক্ত হয়নি' in youtube_js and 'OAuth' not in youtube_js, 'YouTube: no-channel state must be clear and no OAuth connection is created yet'
 assert "r.data?.permission==='অনুমোদিত'" in youtube_js and ".eq('status','published')" in youtube_js, 'YouTube: only approved and published website video posts can be queued'
 assert 'enable row level security' in youtube_migration and "public.has_access(array['super_admin','admin','website_admin'],null)" in youtube_migration, 'YouTube queue must be protected by RLS and admin-role policies'
-assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
+assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
 
 
 # Website donation: each payment method has its own add-entry category and supports multiple records.
@@ -652,8 +652,11 @@ assert "from('site_donation_payment_options')" in donation_page and "from('site_
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
 assert "donation-public.js?v=20261129-separate-payment-entries1" in html, 'Donation: public page cache must refresh'
-assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-separate-payment-entries1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
+assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-bank-selects-fix1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
 assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
+assert all(x in donation_admin for x in ("fillAccountKinds(row)","bankDatasetUrls","raw.githubusercontent.com/MdHRShohel/bd-bank-routing","b.branches","br.routing","branches.length.toLocaleString('bn-BD')")), 'Donation: bank form must always render all account kinds and load all branch records with a fallback data source'
+assert donation_admin.index('fillAccountKinds(row)') < donation_admin.index('await loadBankDirectory()'), 'Donation: account kinds must render independently before the remote bank dataset finishes loading'
+assert donation_admin.count('সঞ্চয়ী হিসাব (Savings Account)')==1 and 'মুদারাবা মেয়াদি আমানত (MTDR)' in donation_admin and 'বৈদেশিক মুদ্রা হিসাব (Foreign Currency Account)' in donation_admin, 'Donation: bank account type list must cover conventional, Islamic, savings, deposit and foreign-currency account types'
 assert 'id="donationType"' not in donation_admin and 'একই মাধ্যমে প্রয়োজনমতো একাধিক' in donation_admin, 'Donation: one shared type selector must not replace the separate category entry workflow'
 assert "add constraint site_donation_payment_options_method_type_check" in donation_migration and "'rocket'" in donation_migration, 'Donation: Rocket must be a distinct supported payment type'
 assert "drop index if exists public.site_donation_single_public_qr_idx" in donation_migration, 'Donation: multiple published QR records must be allowed'
