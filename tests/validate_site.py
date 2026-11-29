@@ -100,7 +100,7 @@ print('Static site checks passed: HTML IDs, inline JavaScript syntax, 30 homepag
 admin_modules = (ROOT/'admin-modules.js').read_text(encoding='utf-8')
 module_data = admin_modules.split('const data=[', 1)[1].split('];' + chr(10) + 'const groups=', 1)[0]
 module_count = len(re.findall(r"\['[^']+','[^']+'\]", module_data))
-assert module_count == 87, f'Admin Panel: expected 87 module definitions including 24 detailed Accounts modules, media and YouTube Management modules, found {module_count}'
+assert module_count == 88, f'Admin Panel: expected 88 module definitions including 24 detailed Accounts modules, media, YouTube Management and website donation management modules, found {module_count}'
 subprocess.run(['node','--check','--input-type=module'],input=admin_modules,text=True,capture_output=True,check=True)
 media_module=(ROOT/'mosque-media.js').read_text(encoding='utf-8')
 subprocess.run(['node','--check','--input-type=module'],input=media_module,text=True,capture_output=True,check=True)
@@ -164,7 +164,7 @@ assert '/admin=(m\\d+)/' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'
 assert "check (module_key ~ '^m[0-9]+$');" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permissions migration must not cap module keys at m85'
 assert 'module_records_mosque_basic_module_key_check' in (ROOT/'supabase/migrations/20261129101513_unlimited_module_permissions_and_text.sql').read_text(encoding='utf-8'), 'Migration must remove the legacy module allowlist'
 
-print('Admin Panel checks passed: 86 module definitions, module JS syntax, and RLS migration markers.')
+print('Admin Panel checks passed: 88 module definitions, module JS syntax, and RLS migration markers.')
 
 assert 'staffManager' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: Super Admin account manager is missing'
 assert '৮টি প্রধান বিভাগে' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: staff manager must explain the 8 Accounts groups'
@@ -272,7 +272,7 @@ assert "m61" in (ROOT/'admin-modules.js').read_text(encoding='utf-8') and "windo
 assert "module_key ~ '^m[0-9]+$'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database permissions must accept all numeric module keys'
 assert "target_key='m61'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database module access must explicitly authorize mosque member register'
 assert "target_key='m51'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Member module 51 must allow mosque/account read access with admin-only writes'
-assert "m.n===51||m.n===61||m.n===85||m.g===2" in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Member module 51 must be scoped to mosque records'
+assert "m.n===51||m.n===61||m.n===85||m.n===88||m.g===2" in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Member and donation website modules must be scoped to mosque records'
 assert 'function customInstitutionAllowed(m)' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Custom admins must be limited to their institution for mosque/foundation modules'
 assert 'mods.filter(m=>m.g===i)' in (ROOT/'admin-modules.js').read_text(encoding='utf-8') and 'mods.slice(i*10,i*10+10)' not in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Admin sidebar must render every module in its declared group, including all 24 Accounts modules'
 assert 'i>=61?4:Math.floor(i/10)' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Detailed Accounts modules must remain in the Accounts group'
@@ -496,7 +496,7 @@ assert 'admin_dashboard_settings_updated_by_idx' in hardening_sql, 'Admin dashbo
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert 'dashboardSettingsOpen=true' in admin_modules and 'settingsPanel.hidden=!dashboardSettingsOpen' in admin_modules, 'Dashboard settings panel must remain open after saving'
 assert "dashboardSettingsNotice='সফলভাবে সংরক্ষিত হয়েছে।'" in admin_modules, 'Dashboard save success must remain visible after dashboard rerender'
-assert 'admin-modules.js?v=20261126-youtube-management1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
 
 # Website Admin: each writable website module has its own concise field schema.
 admin_modules_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
@@ -522,7 +522,7 @@ admin_modules_private=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "['file_url','প্রতিবেদন ফাইল','private-file']" in admin_modules_private, 'Admin reports must use private-file field type'
 assert "supabase.storage.from('private-module-files').createSignedUrl(path,300)" in admin_modules_private, 'Private report downloads must use short-lived signed URLs'
 assert "kind==='video'?52428800" in admin_modules_private, 'Video upload validation must match the 50 MB Storage bucket limit'
-assert 'admin-modules.js?v=20261126-youtube-management1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
 
 
 # User list loader must retain DOM nodes while Admin shell temporarily detaches legacy panels.
@@ -630,24 +630,27 @@ assert r'/\.(mp4|m4v|mov|webm|ogv|ogg)(?:$)/i' in youtube_js, 'YouTube: direct v
 assert 'চ্যানেল এখনো সংযুক্ত হয়নি' in youtube_js and 'OAuth' not in youtube_js, 'YouTube: no-channel state must be clear and no OAuth connection is created yet'
 assert "r.data?.permission==='অনুমোদিত'" in youtube_js and ".eq('status','published')" in youtube_js, 'YouTube: only approved and published website video posts can be queued'
 assert 'enable row level security' in youtube_migration and "public.has_access(array['super_admin','admin','website_admin'],null)" in youtube_migration, 'YouTube queue must be protected by RLS and admin-role policies'
-assert 'admin-modules.js?v=20261126-youtube-management1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
+assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
 
 
-# Donation page: public display is explicitly published, payment details stay admin-managed, and QR upload is validated.
+# Website donation page and its dedicated Admin Panel use website-owned tables, never Accounts payment records.
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
-donation_admin=(ROOT/'accounts-dashboard.js').read_text(encoding='utf-8')
-donation_migration=(ROOT/'supabase/migrations/20261129150000_donation_public_payment_options.sql').read_text(encoding='utf-8')
+donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
+donation_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
+donation_migration=(ROOT/'supabase/migrations/20261129200000_website_donation_admin.sql').read_text(encoding='utf-8')
 subprocess.run(['node','--check','--input-type=module'],input=donation_page,text=True,capture_output=True,check=True)
 subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
-assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}' in html, 'Donation: a dedicated top-level menu item must open the donation page directly'
-assert "donation-public.js?v=20261129-donation1" in html and "if(n===13)" in html, 'Donation: public module 13 must render the dynamic payment page'
-assert "from('donation_payment_options')" in donation_page, 'Donation: public page must load only the safe published payment view'
+assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}' in html, 'Donation: public menu must continue opening the donation page'
+assert "from('site_donation_payment_options')" in donation_page and "from('site_donation_settings')" in donation_page, 'Donation: public page must use website-owned donation tables'
+assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Nagad and Bangla QR sections must be supported'
-assert "is_public boolean not null default false" in donation_migration and "security_invoker = true" in donation_migration, 'Donation: existing payment details must remain private by default and public reads must respect RLS'
-assert "account_payment_methods_public_donation_read" in donation_migration and "institution = 'mosque' and is_active = true and is_public = true" in donation_migration, 'Donation: only active, explicitly published mosque payment details may be public'
-assert "account_payment_methods_single_public_mosque_qr_idx" in donation_migration, 'Donation: at most one active published mosque QR may exist'
-assert "donation qr admins upload" in donation_migration and "accounts_feature_access('mosque', 'm66', true)" in donation_migration, 'Donation: QR upload must require mosque payment-management permission'
-assert all(x in donation_admin for x in ("data-public-payment","data-delete-payment","data-toggle-payment","qrFile","8*1024*1024","is_public:f.get('show_public')==='on'","sort_order")), 'Donation: admin must support CRUD, publish state, ordering and 8 MB QR image validation'
+assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-website-donation-admin1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
+assert all(x in donation_admin for x in ("site_donation_payment_options","site_donation_settings","donation-qr/","8*1024*1024","is_public:$('donationPublic').checked","data-publish","data-active","data-delete")), 'Donation: website Admin Panel must manage payment methods, page text, QR uploads and publish/active states'
+assert "create table if not exists public.site_donation_payment_options" in donation_migration and "create table if not exists public.site_donation_settings" in donation_migration, 'Donation: website-specific tables must be created independently'
+assert "account_payment_methods" not in donation_migration and "accounts_feature_access" not in donation_migration, 'Donation: website donation management must not rely on Accounts tables or permissions'
+assert "site_donation_public_read" in donation_migration and "is_active=true and is_public=true" in donation_migration, 'Donation: public readers must see only active published payment details'
+assert "public.module_record_access('m88','mosque',true)" in donation_migration and "site_donation_qr_upload" in donation_migration, 'Donation: write and QR upload policies must be protected by website Admin permissions'
+assert all(x in donation_admin for x in ("site_donation_payment_options","site_donation_settings","donation-qr/","8*1024*1024","is_public:$('donationPublic').checked","data-publish","data-active","data-delete")), 'Donation: website Admin Panel must support CRUD, publish state, ordering and QR image validation'
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
