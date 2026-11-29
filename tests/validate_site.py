@@ -158,7 +158,7 @@ assert 'window.ADMIN_MODULES' in (ROOT/'admin-users.js').read_text(encoding='utf
 assert 'Number(m.key.slice(1)) > 85' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin staff permission selector must include modules beyond m85'
 assert '/admin=(m\\d+)/' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Admin module routing must support three-digit module keys'
 assert "check (module_key ~ '^m[0-9]+$');" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permissions migration must not cap module keys at m85'
-assert 'module_records_mosque_basic_module_key_check' in (ROOT/'supabase/migrations/20261129180000_unlimited_module_permissions_and_text.sql').read_text(encoding='utf-8'), 'Migration must remove the legacy module allowlist'
+assert 'module_records_mosque_basic_module_key_check' in (ROOT/'supabase/migrations/20261129101513_unlimited_module_permissions_and_text.sql').read_text(encoding='utf-8'), 'Migration must remove the legacy module allowlist'
 
 print('Admin Panel checks passed: 86 module definitions, module JS syntax, and RLS migration markers.')
 
