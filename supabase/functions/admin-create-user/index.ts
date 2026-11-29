@@ -23,7 +23,7 @@ const withCors = (response: Response) => {
   });
 };
 
-const validModuleKey = (key: string) => /^m(0[1-9]|[1-7][0-9]|8[0-5])$/.test(key);
+const validModuleKey = (key: string) => /^m[0-9]+$/.test(key);
 
 const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -77,7 +77,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (!Array.isArray(body.modules)) return { error: "মডিউল তালিকা সঠিক নয়।" as const };
     const items = body.modules as Array<Record<string, unknown>>;
     const keys = items.map((item) => String(item?.module_key ?? ""));
-    if (keys.length > 85 || keys.some((key) => !validModuleKey(key)) || new Set(keys).size !== keys.length) {
+    if (keys.some((key) => !validModuleKey(key)) || new Set(keys).size !== keys.length) {
       return { error: "মডিউল নির্বাচন সঠিক নয় বা একই মডিউল একাধিকবার আছে।" as const };
     }
     // A selected module grants full control inside that module.
@@ -99,8 +99,8 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const password = String(body.password ?? "");
     const institution = String(body.institution ?? "");
 
-    if (fullName.length < 2 || fullName.length > 120) {
-      return json({ error: "নাম ২–১২০ অক্ষরের মধ্যে দিন।" }, 400);
+    if (fullName.length < 2) {
+      return json({ error: "নাম কমপক্ষে ২ অক্ষরের দিন।" }, 400);
     }
     if (jobTitle.length < 2 || jobTitle.length > 100) {
       return json({ error: "প্রাতিষ্ঠানিক পদবি নির্বাচন করুন।" }, 400);
