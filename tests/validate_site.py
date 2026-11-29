@@ -623,3 +623,12 @@ assert "account_payment_methods_public_donation_read" in donation_migration and 
 assert "account_payment_methods_single_public_mosque_qr_idx" in donation_migration, 'Donation: at most one active published mosque QR may exist'
 assert "donation qr admins upload" in donation_migration and "accounts_feature_access('mosque', 'm66', true)" in donation_migration, 'Donation: QR upload must require mosque payment-management permission'
 assert all(x in donation_admin for x in ("data-public-payment","data-delete-payment","data-toggle-payment","qrFile","8*1024*1024","is_public:f.get('show_public')==='on'","sort_order")), 'Donation: admin must support CRUD, publish state, ordering and 8 MB QR image validation'
+
+
+# Navigation: keep all top-level menu buttons on one horizontally scrollable row.
+assert '.nav{max-width:1440px;margin:auto;padding:8px 14px;display:flex;justify-content:flex-start;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap' in html, 'Navigation: top-level menu must remain on one row and scroll horizontally on narrow screens'
+# Admin menu management: allow renaming existing built-in menu groups without creating duplicate groups.
+admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
+assert "menu_action" in admin_modules and "বিদ্যমান মেনুর নাম পরিবর্তন" in admin_modules, 'Admin: menu module must offer an explicit rename action'
+assert "d.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'" in html and "group.name=name" in html, 'Navigation: published admin records must rename an existing top-level menu group'
+assert "if(m.n===8&&!data.target_url" in admin_modules and "menu_action" in admin_modules, 'Admin: menu URL must be optional when renaming an existing menu'
