@@ -9,8 +9,8 @@ const methods=[
  {type:'bank',label:'ব্যাংক একাউন্ট',desc:'প্রতিটি ব্যাংক হিসাব আলাদা করে যোগ করুন',provider:'',bank:true}
 ];
 const fileTypes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
-const bankDatasetUrl='https://cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing@main/data/banks.json';
-const accountKinds=['Savings Account (সঞ্চয়ী হিসাব)','Current Account (চলতি হিসাব)','Short Notice Deposit - SND','Fixed Deposit Receipt - FDR','Deposit Pension Scheme - DPS','Salary Account (বেতন হিসাব)','Student Account (শিক্ষার্থী হিসাব)','Mudaraba Savings Account (মুদারাবা সঞ্চয়ী)','Mudaraba Term Deposit - MTDR','Other (অন্যান্য)'];
+const bankDatasetUrls=['https://cdn.jsdelivr.net/gh/MdHRShohel/bd-bank-routing@main/data/banks.json','https://raw.githubusercontent.com/MdHRShohel/bd-bank-routing/main/data/banks.json'];
+const accountKinds=['সঞ্চয়ী হিসাব (Savings Account)','চলতি হিসাব (Current Account)','স্বল্পমেয়াদি নোটিশ আমানত (SND)','স্থায়ী আমানত (FDR)','ডিপোজিট পেনশন স্কিম (DPS)','মাসিক সঞ্চয় স্কিম (MSS)','মাসিক মুনাফা স্কিম (MBS)','ডাবল বেনিফিট ডিপোজিট স্কিম (DBDS)','ট্রিপল বেনিফিট ডিপোজিট স্কিম (TBDS)','শিক্ষা সঞ্চয় হিসাব (Education Savings)','বিবাহ সঞ্চয় হিসাব (Marriage Savings)','হজ সঞ্চয় হিসাব (Hajj Deposit)','পেনশনার সঞ্চয় হিসাব (Pensioner Savings)','বেতন হিসাব (Salary Account)','শিক্ষার্থী হিসাব (Student Account)','স্কুল ব্যাংকিং হিসাব (School Banking)','বৈদেশিক মুদ্রা হিসাব (Foreign Currency Account)','অনাবাসিক বৈদেশিক মুদ্রা আমানত (NFCD)','অনাবাসিক টাকা হিসাব (NITA)','রপ্তানিকারক রিটেনশন কোটা হিসাব (ERQ)','মুদারাবা সঞ্চয়ী হিসাব (Mudaraba Savings)','মুদারাবা চলতি হিসাব (Mudaraba Current)','মুদারাবা মেয়াদি আমানত (MTDR)','মুদারাবা মাসিক মুনাফা আমানত','মুদারাবা হজ আমানত','মুদারাবা পেনশন স্কিম','অন্যান্য (Other)'];
 let bankDirectory=[],bankDirectoryPromise=null;
 const defaultIntro='মসজিদের কার্যক্রম ও উন্নয়নে আপনার অনুদান স্বাগত। নিচে প্রকাশিত অনুমোদিত পেমেন্ট তথ্য ব্যবহার করে অনুদান পাঠাতে পারবেন।';
 const defaultNotice='লেনদেন সম্পন্ন করার আগে প্রাপকের নাম ও নম্বর মিলিয়ে নিন। টাকা পাঠানোর পর ট্রানজেকশন আইডি সংরক্ষণ করুন।';
@@ -26,26 +26,43 @@ export async function renderDonationAdmin({workspace,user,supabase}){
  function resetEditor(){editing=null;activeType=null;$('donationEditorPanel').hidden=true;$('donationPaymentForm').reset();$('donationSort').value='0';$('donationActive').checked=true;$('donationPublic').checked=false;$('donationQrCurrent').textContent='';}
 async function loadBankDirectory(){
  if(bankDirectory.length)return bankDirectory;
- if(!bankDirectoryPromise)bankDirectoryPromise=fetch(bankDatasetUrl,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('ব্যাংক ও শাখার তালিকা লোড করা যায়নি।');return r.json()}).then(data=>{if(!Array.isArray(data?.banks))throw new Error('ব্যাংক তালিকার তথ্য সঠিক নয়।');bankDirectory=data.banks.filter(x=>x.payable&&Array.isArray(x.branches));return bankDirectory}).catch(error=>{bankDirectoryPromise=null;throw error});
+ if(!bankDirectoryPromise)bankDirectoryPromise=(async()=>{
+  let lastError;
+  for(const url of bankDatasetUrls){
+   try{
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data?.banks)||!data.banks.length||!data.banks.every(b=>typeof b.name==='string'&&Array.isArray(b.branches)))throw new Error('ব্যাংক ডেটাসেটের কাঠামো সঠিক নয়।');
+    bankDirectory=data.banks.filter(b=>b.payable===true&&Array.isArray(b.branches));
+    if(!bankDirectory.length)throw new Error('কোনো ব্যবহারযোগ্য ব্যাংক পাওয়া যায়নি।');
+    return bankDirectory;
+   }catch(error){lastError=error}
+  }
+  bankDirectoryPromise=null;
+  throw new Error('সব ব্যাংক ও শাখার তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। '+(lastError?.message||''));
+ })();
  return bankDirectoryPromise;
 }
+function fillAccountKinds(row){
+ const kindSelect=$('donationKind'),oldKind=row?.account_kind||'';
+ kindSelect.innerHTML='<option value="">অ্যাকাউন্টের ধরন নির্বাচন করুন</option>'+accountKinds.map(k=>'<option value="'+escape(k)+'">'+escape(k)+'</option>').join('');
+ if(oldKind&&!accountKinds.includes(oldKind))kindSelect.insertAdjacentHTML('beforeend','<option value="'+escape(oldKind)+'">'+escape(oldKind)+' (সংরক্ষিত ধরন)</option>');
+ kindSelect.value=oldKind;
+}
 function fillBankFields(row){
- const bankSelect=$('donationProvider'),branchSelect=$('donationBranch'),kindSelect=$('donationKind');
- bankSelect.innerHTML='<option value="">ব্যাংক নির্বাচন করুন</option>'+bankDirectory.map(b=>'<option value="'+escape(b.name)+'">'+escape(b.name)+'</option>').join('');
+ const bankSelect=$('donationProvider'),branchSelect=$('donationBranch');
+ bankSelect.innerHTML='<option value="">ব্যাংক নির্বাচন করুন ('+bankDirectory.length.toLocaleString('bn-BD')+'টি)</option>'+bankDirectory.map(b=>'<option value="'+escape(b.name)+'">'+escape(b.name)+'</option>').join('');
  const bankName=row?.provider_name||'';
  if(bankName&&!bankDirectory.some(b=>b.name===bankName))bankSelect.insertAdjacentHTML('beforeend','<option value="'+escape(bankName)+'">'+escape(bankName)+' (সংরক্ষিত নাম)</option>');
  bankSelect.value=bankName;
- kindSelect.innerHTML='<option value="">অ্যাকাউন্টের ধরন নির্বাচন করুন</option>'+accountKinds.map(k=>'<option value="'+escape(k)+'">'+escape(k)+'</option>').join('');
- const oldKind=row?.account_kind||'';
- if(oldKind&&!accountKinds.includes(oldKind))kindSelect.insertAdjacentHTML('beforeend','<option value="'+escape(oldKind)+'">'+escape(oldKind)+' (সংরক্ষিত ধরন)</option>');
- kindSelect.value=oldKind;
  function updateBranches(selected=''){
   const bank=bankDirectory.find(b=>b.name===bankSelect.value);
-  const branches=(bank?.branches||[]).filter(br=>br.payable!==false).sort((a,b)=>a.name.localeCompare(b.name));
-  branchSelect.innerHTML='<option value="">শাখা নির্বাচন করুন</option>'+branches.map(br=>{const value=br.name+(br.district?' — '+br.district:'')+' ('+br.routing+')';return '<option value="'+escape(value)+'">'+escape(value)+'</option>'}).join('');
+  const branches=(bank?.branches||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  branchSelect.innerHTML='<option value="">শাখা নির্বাচন করুন ('+branches.length.toLocaleString('bn-BD')+'টি)</option>'+branches.map(br=>{const value=br.name+(br.district?' — '+br.district:'')+' ('+br.routing+')';return '<option value="'+escape(value)+'">'+escape(value)+'</option>'}).join('');
   if(selected&&!branches.some(br=>br.name+(br.district?' — '+br.district:'')+' ('+br.routing+')'===selected))branchSelect.insertAdjacentHTML('beforeend','<option value="'+escape(selected)+'">'+escape(selected)+' (সংরক্ষিত শাখা)</option>');
   branchSelect.value=selected;
-  $('donationBranchHelp').textContent=bank?branches.length.toLocaleString('bn-BD')+'টি শাখা পাওয়া গেছে। শাখার নাম, জেলা ও রাউটিং নম্বরসহ নির্বাচন করুন।':'প্রথমে ব্যাংক নির্বাচন করুন।';
+  $('donationBranchHelp').textContent=bank?branches.length.toLocaleString('bn-BD')+'টি শাখা পাওয়া গেছে। সব শাখা নাম, জেলা ও রাউটিং নম্বরসহ তালিকায় আছে।':'প্রথমে ব্যাংক নির্বাচন করুন।';
  }
  updateBranches(row?.bank_branch||'');
  bankSelect.onchange=()=>updateBranches('');
@@ -55,7 +72,7 @@ function fillBankFields(row){
   $('donationEditorPanel').hidden=false;$('donationFormTitle').textContent=row?m.label+' তথ্য সম্পাদনা':'নতুন '+m.label+' তথ্য যোগ করুন';$('donationFormHint').textContent=m.desc+'। এই ফরমে শুধু '+m.label+'-এর তথ্য যোগ হবে।';
   $('donationProviderFields').firstElementChild.hidden=!m.bank;$('donationPhoneFields').hidden=!m.phone;$('donationBankFields').hidden=!m.bank;$('donationQrFields').hidden=!m.qr;
   $('donationProvider').required=!!m.bank;$('donationPhone').required=!!m.phone;$('donationAccount').required=!!m.bank;$('donationBranch').required=!!m.bank;$('donationKind').required=!!m.bank;
-  $('donationProviderLabel').textContent='ব্যাংকের নাম *';if(m.bank){try{await loadBankDirectory();fillBankFields(row)}catch(error){$('donationProvider').innerHTML='<option value="">ব্যাংক তালিকা লোড হয়নি</option>';showError(error)}}else{$('donationProvider').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationKind').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationBranch').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationProvider').value=row?.provider_name||m.provider;}
+  $('donationProviderLabel').textContent='ব্যাংকের নাম *';if(m.bank){fillAccountKinds(row);$('donationProvider').innerHTML='<option value="">ব্যাংকের তালিকা লোড হচ্ছে…</option>';$('donationBranch').innerHTML='<option value="">শাখার তালিকা লোড হচ্ছে…</option>';$('donationBranchHelp').textContent='বাংলাদেশের সব ব্যাংক ও শাখার তালিকা আনা হচ্ছে।';try{await loadBankDirectory();fillBankFields(row)}catch(error){$('donationProvider').innerHTML='<option value="">ব্যাংক তালিকা লোড হয়নি</option>';$('donationBranch').innerHTML='<option value="">শাখার তালিকা পাওয়া যায়নি</option>';$('donationBranchHelp').textContent='ইন্টারনেট সংযোগ পরীক্ষা করে ফরমটি আবার খুলুন।';showError(error)}}else{$('donationProvider').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationKind').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationBranch').innerHTML='<option value="">নির্বাচন করুন</option>';$('donationProvider').value=row?.provider_name||m.provider;}
   $('donationHolder').value=row?.holder_name||'';$('donationRole').value=row?.holder_role||'';$('donationPhone').value=row?.phone_number||'';$('donationAccount').value=row?.account_number||'';if(!m.bank){$('donationBranch').value='';$('donationKind').value='';}$('donationSort').value=String(row?.sort_order??0);$('donationDetails').value=row?.other_details||'';$('donationActive').checked=row?!!row.is_active:true;$('donationPublic').checked=row?!!row.is_public:false;$('donationQrCurrent').textContent=row?.qr_image_url?'বর্তমান QR ছবি সংরক্ষিত আছে; নতুন ছবি দিলে প্রতিস্থাপন হবে।':'';
   $('donationSave').textContent=row?'পরিবর্তন সংরক্ষণ':m.label+' সংরক্ষণ';$('donationEditorPanel').scrollIntoView({behavior:'smooth',block:'start'});
  }
