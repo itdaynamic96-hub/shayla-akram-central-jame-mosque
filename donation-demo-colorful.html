@@ -66,6 +66,59 @@ button:focus-visible,a:focus-visible{outline:3px solid #e2ad42;outline-offset:3p
 #campaigns .campaigns>.campaign h3{color:#fff!important}
 #campaigns .campaigns>.campaign p{color:#fff!important}
 </style>
+
+<style id="premium-donation-finish">
+/* Premium Islamic donation experience refinement */
+:root{--premium-emerald:#0d5139;--premium-gold:#d8b66d;--premium-ivory:#fbf8ef}
+body{background:radial-gradient(ellipse at 8% 8%,#fffdf7 0,transparent 35%),radial-gradient(ellipse at 92% 38%,#e7efe5 0,transparent 30%),linear-gradient(180deg,#fbf8ef 0%,#f1eee4 100%)}
+.topbar{padding:9px 16px;background:linear-gradient(100deg,#08271d,#174d37 52%,#08271d);letter-spacing:.035em}
+.nav{box-shadow:0 8px 25px #143c2910}
+.brand{font-size:18px;line-height:1.45}
+.brandmark{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 4px #d6bb7930,0 7px 18px #0a2b2020}
+.hero{margin-top:30px}
+.heroCard{min-height:550px;background-image:linear-gradient(90deg,#06281ef5 0%,#103b2bd9 44%,#103b2b45 100%),url('./assets/mosque-hero.webp');box-shadow:0 28px 75px #103b2b30}
+.heroContent{max-width:720px}
+.hero h1{text-shadow:0 4px 22px #001b12a6;letter-spacing:.005em}
+.hero p{line-height:1.95}
+.heroNote{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border:1px solid #e5d29a55;border-radius:999px;background:#ffffff12}
+.wrap{position:relative}
+.kicker{display:inline-block;padding:5px 13px;border:1px solid #d8c18b;border-radius:999px;background:#fffaf0}
+.heading{text-wrap:balance}
+.lead{line-height:1.95}
+#campaigns{padding-top:66px;padding-bottom:68px}
+#campaigns .campaigns{gap:20px}
+#campaigns .campaign{border-radius:24px;padding:27px;min-height:250px;box-shadow:0 15px 34px #163b2928;transition:transform .25s,box-shadow .25s}
+#campaigns .campaign:after{content:"";position:absolute;width:150px;height:150px;right:-55px;top:-60px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 16px #ffffff0d,0 0 0 32px #ffffff08;pointer-events:none}
+#campaigns .campaignIcon{width:60px;height:60px;border-radius:19px;font-size:28px;box-shadow:inset 0 1px 0 #ffffff40,0 8px 18px #00251a20}
+#campaigns .campaign h3{font-size:23px;line-height:1.45;margin:18px 0 7px}
+#campaigns .campaign p{font-size:15px;line-height:1.8}
+#campaigns .campaign .textlink{padding:9px 15px;box-shadow:0 5px 14px #001e1420}
+#campaigns .campaign:hover{transform:translateY(-7px);box-shadow:0 22px 42px #163b293b}
+#donate .donateBox,#donate .impactBox{border-radius:27px;box-shadow:0 18px 45px #143c2918}
+#donate .donateBox{background:linear-gradient(145deg,#fffefa,#f6f1e4);border-color:#e2d5b7}
+#donate .amount{min-height:50px;border-radius:15px;font-size:16px;transition:transform .18s,box-shadow .18s}
+#donate .amount:hover{transform:translateY(-2px);box-shadow:0 8px 18px #153b2920}
+#donate .custom{min-height:50px}
+#donate .fullbtn{min-height:52px;font-size:17px;box-shadow:0 10px 22px #9c6d2435}
+#payments .pay{min-height:135px;border-radius:21px;padding:20px 12px}
+#payments .payIcon{width:52px;height:52px;border-radius:17px;font-size:23px}
+#payments .pay b{font-size:16px}
+#payments .pay small{display:block;margin-top:3px;opacity:.9}
+.payInfo{box-shadow:0 8px 22px #153b2910;line-height:1.8}
+.transparency{background:linear-gradient(135deg,#f1ead8,#e8efdf);border-color:#d9cfb8}
+.report{border-radius:20px;box-shadow:0 9px 24px #143c2910;padding:24px 18px}
+.report b{font-size:19px}
+.verse{position:relative;overflow:hidden;box-shadow:0 22px 48px #103b2b25}
+.verse:before,.verse:after{content:"۞";position:absolute;color:#ffffff12;font-size:110px;line-height:1}
+.verse:before{left:18px;top:4px}.verse:after{right:18px;bottom:-18px}
+.faq details{border-radius:17px;box-shadow:0 7px 18px #153b2910;transition:border-color .2s,transform .2s}
+.faq details[open]{border-color:#c5a15a;transform:translateY(-1px)}
+.footer{border-top:3px solid #b8944e;line-height:1.9}
+.floating{min-height:52px;padding:13px 24px;box-shadow:0 14px 32px #0a2b2055}
+@media(max-width:850px){.heroCard{min-height:500px}.campaigns{gap:14px}#campaigns .campaign{padding:22px}}
+@media(max-width:560px){.hero{margin-top:14px}.heroCard{min-height:520px}.heroContent{padding:28px 23px}.hero h1{font-size:clamp(34px,9vw,43px)}#campaigns{padding-top:48px;padding-bottom:48px}#campaigns .campaign{min-height:220px;padding:22px;border-radius:21px}#campaigns .campaign h3{font-size:21px}#payments .pay{min-height:125px;padding:15px 8px}.report{padding:18px 14px}.verse:before,.verse:after{font-size:65px}.floating{min-height:46px;padding:10px 17px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){#campaigns .campaign,#donate .amount,.faq details{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="topbar">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ ও ফাউন্ডেশন · দান ও অনুদান</div>
