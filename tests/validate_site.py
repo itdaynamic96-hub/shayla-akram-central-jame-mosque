@@ -662,6 +662,8 @@ assert "public.module_record_access('m88','mosque',true)" in (ROOT/'supabase/mig
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
 assert '.nav{max-width:1440px;margin:auto;padding:8px 14px;display:flex;justify-content:flex-start;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap' in html, 'Navigation: top-level menu must remain on one row and scroll horizontally on narrow screens'
+assert 'function placeMenuDropdown(button,dropdown)' in html and "d.classList.add('nav-portal');document.body.appendChild(d)" in html, 'Navigation: opened submenus must escape the horizontally scrollable nav container'
+assert '.dropdown.nav-portal{display:block!important;position:fixed!important;z-index:1000' in html and 'aria-expanded' in html, 'Navigation: submenu overlay must remain visible, viewport-bounded and accessible'
 # Admin menu management: allow renaming existing built-in menu groups without creating duplicate groups.
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "menu_action" in admin_modules and "বিদ্যমান মেনুর নাম পরিবর্তন" in admin_modules, 'Admin: menu module must offer an explicit rename action'
