@@ -238,8 +238,7 @@ using (
 
 -- Keep the 500-word Basic-package module allowlist, but include the separately private mosque-member register (m61).
 alter table public.module_records drop constraint if exists module_records_mosque_basic_module_key_check;
-alter table public.module_records add constraint module_records_mosque_basic_module_key_check
- check (institution <> 'mosque' or module_key = any(array['m01','m02','m03','m04','m05','m06','m07','m08','m09','m10','m11','m12','m13','m14','m15','m61']::text[]));
+-- No fixed module allowlist: custom module keys are permitted when granted by RLS.
 alter table public.module_records drop constraint if exists module_records_m61_mosque_only_check;
 alter table public.module_records add constraint module_records_m61_mosque_only_check check (module_key <> 'm61' or institution='mosque');
 
