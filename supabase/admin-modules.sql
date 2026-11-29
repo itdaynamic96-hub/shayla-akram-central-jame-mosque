@@ -29,7 +29,7 @@ alter table public.profiles add constraint profiles_role_check check (role in (
 ));
 create table if not exists public.module_records(
  id uuid primary key default gen_random_uuid(),
- module_key text not null check(module_key ~ '^m[0-9]+,
+ module_key text not null check(module_key ~ '^m[0-9]+$'),,
  institution text not null check(institution in ('mosque','foundation','both')),
  title text not null check(length(trim(title)) >= 1),
  data jsonb not null default '{}'::jsonb,
