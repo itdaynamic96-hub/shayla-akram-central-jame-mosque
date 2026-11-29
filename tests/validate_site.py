@@ -95,6 +95,13 @@ assert 'flex-direction:column!important' in html and 'id="naming-history"' in ht
 assert 'id="latest-notice-content"' in html and 'id="latest-activity-content"' in html
 assert "from('announcements')" in html and "eq('status','published')" in html
 assert 'YOUR-PROJECT' in (ROOT/'supabase-config.js').read_text(encoding='utf-8') or 'https://' in (ROOT/'supabase-config.js').read_text(encoding='utf-8')
+donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
+assert 'bankDirectoryUrl' in donation_admin and 'cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory source is missing'
+assert 'filter(x=>x.payable&&Array.isArray(x.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
+assert 'donationProvider" required><option value="">ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: bank name must be selected from a dropdown'
+assert 'donationBranch" required><option value="">প্রথমে ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: branch must be selected from the chosen bank'
+assert 'accountKinds=' in donation_admin and 'Savings Account' in donation_admin and 'Fixed Deposit Receipt' in donation_admin, 'Donation: account types dropdown is incomplete'
+subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
 print('Static site checks passed: HTML IDs, inline JavaScript syntax, 30 homepage slots, and Supabase schema markers.')
 
 admin_modules = (ROOT/'admin-modules.js').read_text(encoding='utf-8')
