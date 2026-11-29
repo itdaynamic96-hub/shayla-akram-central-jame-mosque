@@ -436,6 +436,41 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 @media(max-width:900px){#detailItems.donation-public-root .donation-purpose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){#detailItems.donation-public-root>.donation-page-hero{min-height:0;padding:24px 20px;border-radius:20px}#detailItems.donation-public-root>.donation-page-hero:after{font-size:110px;right:10px;bottom:-25px}#detailItems.donation-public-root .donation-purpose-grid{grid-template-columns:1fr}#detailItems.donation-public-root .donation-purpose-card{min-height:0;display:flex;align-items:flex-start;padding:20px}#detailItems.donation-public-root .donation-purpose-card h3{margin:10px 0 5px}#detailItems.donation-public-root .donation-purpose-action{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){#detailItems.donation-public-root .donation-purpose-card{transition:none}}
+
+/* Complete live donation experience, aligned with the approved colorful demo */
+#detailItems.donation-public-root>.donation-page-hero{background-image:linear-gradient(90deg,#082b20f2 0%,#103b2bdc 62%,#103b2b85 100%),url('./assets/mosque-hero.webp');background-position:center;background-size:cover;min-height:330px;display:flex;flex-direction:column;justify-content:center}
+#detailItems.donation-public-root .donation-amount-box,#detailItems.donation-public-root .donation-method-chooser,#detailItems.donation-public-root .donation-report-block,#detailItems.donation-public-root .donation-faq{position:relative;z-index:1;margin:22px 0;padding:clamp(18px,3vw,30px);border:1px solid #dfd2b2;border-radius:22px;background:linear-gradient(145deg,#fffefa,#f2eddf);box-shadow:0 12px 30px #163b2910}
+#detailItems.donation-public-root .donation-amount-box h2,#detailItems.donation-public-root .donation-method-chooser h2,#detailItems.donation-public-root .donation-report-block h2,#detailItems.donation-public-root .donation-faq h2{margin:5px 0 8px;color:#173f2d;font-size:clamp(22px,2.7vw,30px)}
+#detailItems.donation-public-root .donation-amount-box>p,#detailItems.donation-public-root .donation-method-chooser>p,#detailItems.donation-public-root .donation-report-block>p{margin:0;color:#69776d;font-size:14px}
+#detailItems.donation-public-root .donation-amount-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+#detailItems.donation-public-root .donation-amount-choice{min-height:49px;border:1px solid #d9cba8;border-radius:14px;background:#fffefa;color:#17432f;font-weight:800;cursor:pointer;transition:.2s}
+#detailItems.donation-public-root .donation-amount-choice:hover,#detailItems.donation-public-root .donation-amount-choice.is-selected{border-color:#174b35;background:linear-gradient(135deg,#103b2b,#1c5a40);color:#fff0c8;box-shadow:0 7px 16px #153b2922}
+#detailItems.donation-public-root .donation-custom-wrap{display:grid;gap:7px;color:#465d4d;font-size:13px;font-weight:700}
+#detailItems.donation-public-root .donation-custom-amount{width:100%;max-width:380px;min-height:47px;padding:10px 13px;border:1px solid #d9cba8;border-radius:12px;background:#fff;color:#173f2d;font:inherit}
+#detailItems.donation-public-root .donation-amount-status{margin:13px 0 0;padding:10px 13px;border-radius:12px;background:#eaf1e8;color:#17432f;font-weight:800;font-size:14px}
+#detailItems.donation-public-root .donation-method-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+#detailItems.donation-public-root .donation-method-tile{display:flex;min-height:140px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:16px 9px;border:1px solid #ffffff55;border-radius:20px;color:white;cursor:pointer;box-shadow:0 12px 25px #153b2920;transition:transform .2s,box-shadow .2s}
+#detailItems.donation-public-root .donation-method-tile:hover{transform:translateY(-5px);box-shadow:0 17px 32px #153b2935}
+#detailItems.donation-public-root .donation-method-bkash{background:linear-gradient(145deg,#9d174d,#d52d78)}
+#detailItems.donation-public-root .donation-method-nagad{background:linear-gradient(145deg,#c65a13,#ef8b24)}
+#detailItems.donation-public-root .donation-method-rocket{background:linear-gradient(145deg,#5c287f,#9251b7)}
+#detailItems.donation-public-root .donation-method-bank{background:linear-gradient(145deg,#14543b,#27845d)}
+#detailItems.donation-public-root .donation-method-qr{background:linear-gradient(145deg,#185b9b,#3188c5)}
+#detailItems.donation-public-root .donation-method-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffffff66;border-radius:15px;background:#ffffff20;font-size:25px;font-weight:800}
+#detailItems.donation-public-root .donation-method-tile strong{font-size:16px}
+#detailItems.donation-public-root .donation-method-tile small{font-size:11px;color:#ffffffdf}
+#detailItems.donation-public-root .donation-section.donation-method-highlight{outline:3px solid #c5a15a;outline-offset:4px;border-radius:18px}
+#detailItems.donation-public-root .donation-verse-arabic{margin:9px auto 3px;color:#f2dfad;font-family:serif;font-size:clamp(23px,3vw,34px);line-height:1.9;direction:rtl}
+#detailItems.donation-public-root .donation-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+#detailItems.donation-public-root .donation-report-item{display:grid;gap:7px;justify-items:center;padding:20px 12px;border:1px solid #e2d6b9;border-radius:17px;background:#fffefa;text-align:center}
+#detailItems.donation-public-root .donation-report-item>span{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:#e9f0e7;color:#175339;font-size:22px}
+#detailItems.donation-public-root .donation-report-item strong{color:#173f2d;font-size:15px}
+#detailItems.donation-public-root .donation-report-item small{color:#69776d;font-size:12px}
+#detailItems.donation-public-root .donation-faq-item{margin-top:10px;padding:15px 17px;border:1px solid #e4dac3;border-radius:15px;background:#fffefa}
+#detailItems.donation-public-root .donation-faq-item summary{color:#17432f;font-weight:800;cursor:pointer}
+#detailItems.donation-public-root .donation-faq-item p{margin:9px 0 0;color:#667568;font-size:13px;line-height:1.8}
+@media(max-width:900px){#detailItems.donation-public-root .donation-method-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#detailItems.donation-public-root>.donation-page-hero{min-height:270px}#detailItems.donation-public-root .donation-amount-choices{grid-template-columns:repeat(2,minmax(0,1fr))}#detailItems.donation-public-root .donation-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#detailItems.donation-public-root .donation-report-grid{grid-template-columns:1fr}}
 </style>
 </head><body>
 <header class="top"><div class="brand"><div class="mark">☪</div><div><strong data-home-text="header_title">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small data-home-text="header_subtitle">শায়লা আকরাম কেন্দ্রীয় ফাউন্ডেশন</small></div></div><span class="lang" aria-label="বাংলা প্রধান সংস্করণ" data-home-text="header_language">বাংলা ওয়েবসাইট</span></header>
