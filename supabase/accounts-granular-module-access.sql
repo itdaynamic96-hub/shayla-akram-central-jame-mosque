@@ -11,7 +11,7 @@ alter table public.module_records
   drop constraint if exists module_records_module_key_check;
 alter table public.module_records
   add constraint module_records_module_key_check
-  check (module_key ~ '^m(0[1-9]|[1-7][0-9]|8[0-5])$');
+  check (module_key ~ '^m[0-9]+$');
 
 do $$
 declare d text;
@@ -304,7 +304,7 @@ alter table public.module_records
   drop constraint if exists module_records_module_key_check;
 alter table public.module_records
   add constraint module_records_module_key_check
-  check (module_key ~ '^m(0[1-9]|[1-7][0-9]|8[0-5])$');
+  check (module_key ~ '^m[0-9]+$');
 
 do $$
 declare d text;
