@@ -32,7 +32,7 @@ begin
     select 1
     from jsonb_array_elements(permission_rows) as item(value)
     where jsonb_typeof(item.value) <> 'object'
-       or coalesce(item.value->>'module_key','') !~ '^m[0-9]+
+       or coalesce(item.value->>'module_key','') !~ '^m[0-9]+$'
   ) then
     raise exception 'Invalid module key in permission list.';
   end if;
