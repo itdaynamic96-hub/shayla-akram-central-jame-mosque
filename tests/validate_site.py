@@ -641,8 +641,6 @@ assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').re
 
 
 # Website donation: each payment method has its own add-entry category and supports multiple records.
-assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in donation_page, 'Donation: amount selection must match the demo two-column giving layout with impact panel'
-assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
 
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
@@ -665,6 +663,9 @@ assert "add constraint site_donation_payment_options_method_type_check" in donat
 assert "drop index if exists public.site_donation_single_public_qr_idx" in donation_migration, 'Donation: multiple published QR records must be allowed'
 assert "public.module_record_access('m88','mosque',true)" in (ROOT/'supabase/migrations/20261129200000_website_donation_admin.sql').read_text(encoding='utf-8'), 'Donation: write policies must remain protected by website Admin permissions'
 assert all(x in donation_page for x in ('donation-purpose-grid','donation-verse-card','donation-thanks-card','donation-floating-cta','donation-payment-methods')), 'Donation: public page must show purpose cards, Quran inspiration, gratitude and sticky payment CTA'
+assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in donation_page, 'Donation: amount selection must match the demo two-column giving layout with impact panel'
+assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
+
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
 assert 'donation-purpose-grid' in html and 'donation-floating-cta' in html and 'donation-public.js?v=20261129-donation-experience1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
 
