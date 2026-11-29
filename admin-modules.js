@@ -183,7 +183,7 @@ function fieldInput(field,value='',old={},required=false){
  const [key,label,type='text',opts='']=field,id='recordField_'+key,safe=escapeHtml(value??''),req=required&&!['image','file','video'].includes(type)?' required':'';
  if(type==='section')return '<div class="admin-field-group-heading"><h4>'+escapeHtml(label)+'</h4></div>';
  const richField=type==='textarea'||(type==='text'&&!/(phone|mobile|email|url|slug|code|number|date|time|amount|account|reference|receipt|(^|_)id($|_))/i.test(key));
- if(type==='textarea')return '<div class="admin-field"><label for="'+id+'">'+escapeHtml(label)+(required?' *':'')+'</label><textarea id="'+id+'" '+(richField?'data-rich-editor="true" ':'')+'rows="3" maxlength="12000"'+req+'>'+safe+'</textarea></div>';
+ if(type==='textarea')return '<div class="admin-field"><label for="'+id+'">'+escapeHtml(label)+(required?' *':'')+'</label><textarea id="'+id+'" '+(richField?'data-rich-editor="true" ':'')+'rows="3" '+req+'>'+safe+'</textarea></div>';
  if(type==='select')return '<div class="admin-field"><label for="'+id+'">'+escapeHtml(label)+(required?' *':'')+'</label><select id="'+id+'"'+req+'><option value="">নির্বাচন করুন</option>'+opts.split('|').map(v=>'<option value="'+escapeHtml(v)+'" '+(value===v?'selected':'')+'>'+escapeHtml(v)+'</option>').join('')+'</select></div>';
  if(type==='private-file')return '<div class="admin-field"><label for="recordUpload_'+key+'">'+escapeHtml(label)+'</label><input class="admin-file-input" id="recordUpload_'+key+'" type="file" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp"><small class="muted">ফাইলটি Private Storage-এ থাকবে; শুধু অনুমোদিত মডিউল ব্যবহারকারীরা ডাউনলোড করতে পারবেন।</small>'+(value?'<small class="muted">বর্তমান ফাইল সংরক্ষিত আছে; নতুন ফাইল দিলে সেটি প্রতিস্থাপন হবে।</small>':'')+'</div>';
  const kind=type==='video'||type==='file'?'file':type==='image'?'image':null;
@@ -191,7 +191,7 @@ function fieldInput(field,value='',old={},required=false){
  const accept=type==='video'?'video/mp4,video/webm,video/ogg':type==='file'?'.pdf,application/pdf,image/jpeg,image/png,image/webp':type==='image'?'image/jpeg,image/png,image/webp,image/gif':'';
  const fileLabel=type==='video'?'ভিডিও ফাইল':type==='file'?'ফাইল আপলোড':'ছবি আপলোড';
  const upload=kind?'<label class="admin-upload-label" for="recordUpload_'+key+'">'+fileLabel+'</label><input class="admin-file-input" id="recordUpload_'+key+'" type="file" accept="'+accept+'"><small class="muted">ফাইল নির্বাচন করলে লিংক স্বয়ংক্রিয়ভাবে যুক্ত হবে।</small>':'';
- return '<div class="admin-field"><label for="'+id+'">'+escapeHtml(label)+(required?' *':'')+'</label><input id="'+id+'" '+(richField?'data-rich-editor="true" ':'')+'type="'+inputType+'" value="'+safe+'" '+(type==='number'?'min="0" step="any"':'')+' maxlength="2000"'+req+'>'+upload+'</div>';
+ return '<div class="admin-field"><label for="'+id+'">'+escapeHtml(label)+(required?' *':'')+'</label><input id="'+id+'" '+(richField?'data-rich-editor="true" ':'')+'type="'+inputType+'" value="'+safe+'" '+(type==='number'?'min="0" step="any"':'')+' '+req+'>'+upload+'</div>';
 }
 function form(m,r=null){
  const wrap=$('moduleFormWrap');if(!wrap)return;
@@ -230,7 +230,7 @@ function form(m,r=null){
    if(m.n===8&&data.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.parent_menu)throw new Error('যে মেনুর নাম পরিবর্তন করবেন, তার বর্তমান নাম লিখুন।');if(m.n===8&&data.menu_action!=='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.target_url)throw new Error('নতুন মেনু/লিংকের URL দিন।');
    data.public_module=publicId;data.public_display=m.n===9?data.visibility==='প্রকাশিত':!privateOnlyModules.has(m.n);
    data.public_labels=Object.fromEntries(schema.map(([key,label])=>[key,label]));
-   const title=String(data[titleField]||m.name).trim().slice(0,180);
+   const title=String(data[titleField]||m.name).trim();
    const requestedStatus=$('recordStatus').value,status=showStatus?(r?requestedStatus:(['approved','published'].includes(requestedStatus)?'pending':requestedStatus)):(r&&['approved','published'].includes(r.status)?'pending':(r?.status||'pending'));
    const payload={module_key:m.key,institution:$('recordInstitution').value,title,data,status,approved_by:['approved','published'].includes(status)?user.id:null,approved_at:['approved','published'].includes(status)?new Date().toISOString():null,updated_at:new Date().toISOString()};
    let result;
