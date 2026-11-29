@@ -49,7 +49,7 @@ function fillBankFields(row){
  updateBranches(row?.bank_branch||'');
  bankSelect.onchange=()=>updateBranches('');
 }
- function openEditor(type,row=null){
+ async function openEditor(type,row=null){
   const m=method(type);if(!m)return;editing=row;activeType=type;
   $('donationEditorPanel').hidden=false;$('donationFormTitle').textContent=row?m.label+' তথ্য সম্পাদনা':'নতুন '+m.label+' তথ্য যোগ করুন';$('donationFormHint').textContent=m.desc+'। এই ফরমে শুধু '+m.label+'-এর তথ্য যোগ হবে।';
   $('donationProviderFields').firstElementChild.hidden=!m.bank;$('donationPhoneFields').hidden=!m.phone;$('donationBankFields').hidden=!m.bank;$('donationQrFields').hidden=!m.qr;
