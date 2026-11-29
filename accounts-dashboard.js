@@ -246,7 +246,7 @@ async function renderPaymentMethods(host,inst,canWrite){
  const form=el('adPaymentMethodForm'),type=el('adPaymentType');
  const existing=()=>paymentRows.find(x=>x.id===form.elements.id.value);
  const sync=()=>{const t=type.value,wallet=['bkash','nagad'].includes(t),bank=t==='bank',qr=t==='qr';el('adPaymentPhoneWrap').hidden=!wallet;el('adPaymentAccountWrap').hidden=!bank;el('adPaymentBranchWrap').hidden=!bank;el('adPaymentKindWrap').hidden=!(wallet||bank);el('adPaymentQrWrap').hidden=!qr;el('adPaymentRoleWrap').hidden=qr;form.elements.phone.required=wallet;form.elements.account.required=bank;form.elements.qrFile.required=qr&&!existing()?.qr_image_url;if(wallet&&!form.elements.kind.value)form.elements.kind.value='Personal'};
- type.onchange=sync;sync();
+ type.onchange=()=>{if(['bkash','nagad'].includes(type.value)&&!form.elements.kind.value)form.elements.kind.value='Personal';if(type.value==='bank'&&['Personal','Merchant','Agent'].includes(form.elements.kind.value))form.elements.kind.value='';sync()};sync();
  const reset=()=>{form.reset();form.elements.id.value='';form.elements.sort_order.value='0';sync()};el('adPaymentReset').onclick=reset;
  form.onsubmit=async e=>{
   e.preventDefault();const button=el('adPaymentSave');button.disabled=true;
