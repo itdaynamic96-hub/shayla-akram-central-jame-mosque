@@ -144,6 +144,11 @@ assert 'super admins update dashboard settings' in (ROOT/'supabase/schema.sql').
 admin_module_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 admin_page_text=(ROOT/'admin.html').read_text(encoding='utf-8')
 assert 'maxlength=' not in admin_module_text.lower() and 'maxlength=' not in admin_page_text.lower(), 'Admin: written content fields must not impose HTML maxlength caps'
+for text_path in ('accounts.html','accounts-dashboard.js','chanda-admin.js'):
+    assert 'maxlength=' not in (ROOT/text_path).read_text(encoding='utf-8').lower(), f'{text_path}: written content fields must not impose HTML maxlength caps'
+assert 'fullName.length > 120' not in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8')
+assert 'jobTitle.length > 100' not in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8')
+
 assert '.slice(0,180)' not in admin_module_text, 'Admin: module titles must not be silently truncated'
 for schema_path in ('supabase/schema.sql','supabase/admin-modules.sql'):
     schema_text=(ROOT/schema_path).read_text(encoding='utf-8')
