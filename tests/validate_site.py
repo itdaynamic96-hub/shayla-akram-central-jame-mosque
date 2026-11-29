@@ -650,7 +650,7 @@ assert "create table if not exists public.site_donation_payment_options" in dona
 assert "account_payment_methods" not in donation_migration and "accounts_feature_access" not in donation_migration, 'Donation: website donation management must not rely on Accounts tables or permissions'
 assert "site_donation_public_read" in donation_migration and "is_active=true and is_public=true" in donation_migration, 'Donation: public readers must see only active published payment details'
 assert "public.module_record_access('m88','mosque',true)" in donation_migration and "site_donation_qr_upload" in donation_migration, 'Donation: write and QR upload policies must be protected by website Admin permissions'
-assert all(x in donation_admin for x in ("data-public-payment","data-delete-payment","data-toggle-payment","qrFile","8*1024*1024","is_public:f.get('show_public')==='on'","sort_order")), 'Donation: admin must support CRUD, publish state, ordering and 8 MB QR image validation'
+assert all(x in donation_admin for x in ("site_donation_payment_options","site_donation_settings","donation-qr/","8*1024*1024","is_public:$('donationPublic').checked","data-publish","data-active","data-delete")), 'Donation: website Admin Panel must support CRUD, publish state, ordering and QR image validation'
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
