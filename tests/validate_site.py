@@ -631,4 +631,4 @@ assert '.nav{max-width:1440px;margin:auto;padding:8px 14px;display:flex;justify-
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "menu_action" in admin_modules and "বিদ্যমান মেনুর নাম পরিবর্তন" in admin_modules, 'Admin: menu module must offer an explicit rename action'
 assert "d.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'" in html and "group.name=name" in html, 'Navigation: published admin records must rename an existing top-level menu group'
-assert "if(m.n===8&&!data.target_url" in admin_modules and "menu_action" in admin_modules, 'Admin: menu URL must be optional when renaming an existing menu'
+assert "m.n===8&&data.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.parent_menu" in admin_modules and "m.n===8&&data.menu_action!=='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.target_url" in admin_modules, 'Admin: menu URL must be optional only when renaming an existing menu'
