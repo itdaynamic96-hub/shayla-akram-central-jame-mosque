@@ -8,7 +8,8 @@ alter table public.admin_module_permissions
 
 alter table public.module_records
   drop constraint if exists module_records_module_key_check,
-  drop constraint if exists module_records_title_check;
+  drop constraint if exists module_records_title_check,
+  drop constraint if exists module_records_mosque_basic_module_key_check;
 alter table public.module_records
   add constraint module_records_module_key_unbounded_check
     check (module_key ~ '^m[0-9]+$'),
