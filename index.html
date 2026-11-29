@@ -380,7 +380,28 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 @media(max-width:700px){.donation-purpose-grid{grid-template-columns:1fr}.donation-purpose-card{display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center;padding:13px}.donation-purpose-icon{grid-row:span 2}.donation-purpose-card h3{margin:0}.donation-purpose-card p{grid-column:2}.donation-thanks-card{padding:15px}.donation-floating-cta{right:12px;bottom:12px;min-height:44px;padding:9px 17px}.donation-transparency-note{margin-bottom:58px}}
 @media(prefers-reduced-motion:reduce){.donation-floating-cta{transition:none}}
 
-</style></head><body>
+</style>
+<style id="mosque-title-double-size">
+/* Public website identity: mosque name displayed at double the previous header size */
+.top{padding-top:20px!important;padding-bottom:20px!important;gap:18px!important}
+.top .brand{flex:1 1 auto!important;min-width:0!important;gap:18px!important;align-items:center!important}
+.top .brand>div:last-child{min-width:0!important}
+.top .brand strong{display:block!important;font-size:60px!important;font-weight:800!important;line-height:1.22!important;letter-spacing:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+.top .brand small{font-size:16px!important;line-height:1.5!important;margin-top:5px!important}
+.top .mark{width:72px!important;height:72px!important;flex:0 0 72px!important;font-size:38px!important}
+.top .lang{flex:0 0 auto!important}
+@media(max-width:1100px){.top .brand strong{font-size:clamp(42px,5.2vw,54px)!important}.top .mark{width:62px!important;height:62px!important;flex-basis:62px!important}}
+@media(max-width:700px){
+ .top{align-items:center!important;padding:15px 12px!important;gap:8px!important}
+ .top .brand{gap:11px!important}
+ .top .brand strong{font-size:48px!important;line-height:1.18!important}
+ .top .brand small{font-size:13px!important}
+ .top .mark{width:52px!important;height:52px!important;flex-basis:52px!important;font-size:28px!important}
+ .top .lang{font-size:10px!important;padding:5px 7px!important}
+}
+@media(max-width:420px){.top .brand strong{font-size:42px!important}.top .brand small{font-size:11px!important}.top .lang{font-size:9px!important;padding:4px 5px!important}}
+</style>
+</head><body>
 <header class="top"><div class="brand"><div class="mark">☪</div><div><strong data-home-text="header_title">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small data-home-text="header_subtitle">শায়লা আকরাম কেন্দ্রীয় ফাউন্ডেশন</small></div></div><span class="lang" aria-label="বাংলা প্রধান সংস্করণ" data-home-text="header_language">বাংলা ওয়েবসাইট</span></header>
 <div class="navwrap"><nav class="nav" id="nav" aria-label="প্রধান মেনু"></nav></div>
 <section class="mosque-hero" aria-label="মসজিদের প্রধান ছবি"><img data-mosque-image="homepage" src="./assets/mosque-hero.webp" alt="শায়লা আকরাম কেন্দ্রীয় জামে মসজিদের ভবন" fetchpriority="high"></section>
