@@ -5,7 +5,7 @@ alter table public.admin_module_permissions
   drop constraint if exists admin_module_permissions_module_key_check;
 alter table public.admin_module_permissions
   add constraint admin_module_permissions_module_key_check
-  check (module_key ~ '^m[0-9]+
+  check (module_key ~ '^m[0-9]+$');
 
 alter table public.module_records
   drop constraint if exists module_records_module_key_check;
