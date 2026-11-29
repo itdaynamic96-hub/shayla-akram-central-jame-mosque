@@ -96,7 +96,7 @@ assert 'id="latest-notice-content"' in html and 'id="latest-activity-content"' i
 assert "from('announcements')" in html and "eq('status','published')" in html
 assert 'YOUR-PROJECT' in (ROOT/'supabase-config.js').read_text(encoding='utf-8') or 'https://' in (ROOT/'supabase-config.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
-assert 'bankDirectoryUrl' in donation_admin and 'cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory source is missing'
+assert 'bankDatasetUrl' in donation_admin and 'cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory source is missing'
 assert 'filter(x=>x.payable&&Array.isArray(x.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
 assert 'donationProvider" required><option value="">ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: bank name must be selected from a dropdown'
 assert 'donationBranch" required><option value="">প্রথমে ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: branch must be selected from the chosen bank'
