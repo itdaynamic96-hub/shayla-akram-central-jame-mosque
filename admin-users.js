@@ -35,7 +35,7 @@ function renderChecks(selected = []) {
     {key:"governance",title:"৮. অডিট, অনুমোদন ও সেটিংস",description:"অডিট, অনুমোদন, ব্যবহারকারী, অনুমতি, বার্তা ও সেটিংস",keys:["m79","m80","m81","m82","m83","m84"]}
   ];
   const accountsModules = visibleModules.filter(m => Number(m.key.slice(1)) >= 62 && Number(m.key.slice(1)) <= 85);
-  const generalModules = visibleModules.filter(m => Number(m.key.slice(1)) < 62);
+  const generalModules = visibleModules.filter(m => Number(m.key.slice(1)) < 62 || Number(m.key.slice(1)) > 85);
   const accountsAllSelected = accountsModules.length > 0 && accountsModules.every(m => selectedMap.has(m.key));
   const card = m => {
     const old = selectedMap.get(m.key) || {};
