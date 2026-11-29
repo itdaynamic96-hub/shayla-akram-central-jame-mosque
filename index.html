@@ -321,6 +321,19 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 
 /* Render opened homepage submenus above the horizontally scrollable navigation. */
 .dropdown.nav-portal{display:block!important;position:fixed!important;z-index:1000;min-width:0;max-width:calc(100vw - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;white-space:normal;}
+
+/* Premium, mosque-inspired backdrop for the public donation page */
+#detailItems.donation-public-root{position:relative;isolation:isolate;overflow:hidden;margin:22px 0 30px;padding:clamp(15px,2.5vw,30px);border:1px solid rgba(187,157,91,.34);border-radius:26px;background-color:#f6f3e9;background-image:radial-gradient(ellipse at 8% 5%,rgba(218,190,126,.24),transparent 28%),radial-gradient(ellipse at 94% 18%,rgba(49,112,78,.12),transparent 30%),radial-gradient(ellipse at 50% 100%,rgba(211,185,128,.16),transparent 38%),linear-gradient(135deg,rgba(255,255,255,.82),rgba(244,240,225,.88)),repeating-linear-gradient(45deg,rgba(32,91,62,.035) 0,rgba(32,91,62,.035) 1px,transparent 1px,transparent 18px),repeating-linear-gradient(135deg,rgba(173,139,67,.035) 0,rgba(173,139,67,.035) 1px,transparent 1px,transparent 18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(29,67,47,.09)}
+#detailItems.donation-public-root:before,#detailItems.donation-public-root:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(184,148,78,.18);border-radius:50%}
+#detailItems.donation-public-root:before{width:230px;height:230px;right:-100px;top:150px;box-shadow:0 0 0 14px rgba(184,148,78,.035),0 0 0 30px rgba(184,148,78,.025)}
+#detailItems.donation-public-root:after{width:180px;height:180px;left:-90px;bottom:120px;box-shadow:0 0 0 13px rgba(31,91,62,.035),0 0 0 28px rgba(31,91,62,.025)}
+#detailItems.donation-public-root>.donation-page-hero{box-shadow:0 14px 32px rgba(18,58,39,.16)}
+#detailItems.donation-public-root>.donation-section{position:relative;z-index:1;padding:18px;border:1px solid rgba(199,177,128,.32);border-radius:20px;background:rgba(255,255,255,.48);backdrop-filter:blur(3px)}
+#detailItems.donation-public-root .donation-section .sectiontitle{color:#173f2d}
+#detailItems.donation-public-root .donation-card{border-color:rgba(205,190,154,.72);background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(250,247,237,.97));box-shadow:0 9px 25px rgba(29,67,47,.075)}
+#detailItems.donation-public-root .donation-card:hover{box-shadow:0 15px 32px rgba(29,67,47,.13)}
+#detailItems.donation-public-root>.donation-notice{position:relative;z-index:1;background:linear-gradient(110deg,#fff9e9,#f5efdc);box-shadow:0 7px 20px rgba(29,67,47,.055)}
+@media(max-width:600px){#detailItems.donation-public-root{margin:14px -4px 22px;padding:12px;border-radius:19px}#detailItems.donation-public-root>.donation-section{padding:12px;border-radius:15px}#detailItems.donation-public-root:before{width:150px;height:150px;right:-90px}#detailItems.donation-public-root:after{width:130px;height:130px;left:-80px}}
 </style><style id="donation-experience-style">
 .donation-home-wrap{padding-top:22px;padding-bottom:14px}
 .donation-home-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(190px,.7fr);align-items:center;gap:24px;padding:clamp(24px,4vw,46px);border:1px solid rgba(231,211,155,.55);border-radius:24px;background:radial-gradient(circle at 85% 15%,rgba(231,211,155,.2),transparent 32%),linear-gradient(120deg,#0d3325 0%,#174b35 58%,#1f6042 100%);box-shadow:0 20px 48px rgba(15,53,39,.16);color:#fff}
