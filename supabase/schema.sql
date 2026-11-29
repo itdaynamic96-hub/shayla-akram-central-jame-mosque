@@ -450,7 +450,7 @@ values ('default', '{
 on conflict (id) do nothing;
 ),
  institution text not null check(institution in ('mosque','foundation','both')),
- title text not null check(length(trim(title)) between 1 and 180),
+ title text not null check(length(trim(title)) >= 1),
  data jsonb not null default '{}'::jsonb,
  status text not null default 'draft' check(status in ('draft','pending','approved','published','archived','rejected')),
  created_by uuid not null references auth.users(id),
