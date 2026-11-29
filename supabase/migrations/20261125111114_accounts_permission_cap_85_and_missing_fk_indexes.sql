@@ -25,14 +25,37 @@ begin
   end if;
   if permission_rows is null
      or jsonb_typeof(permission_rows) <> 'array'
-     or jsonb_array_length(permission_rows) > 85 then
+     then
     raise exception 'Invalid module permission list.';
   end if;
   if exists (
     select 1
     from jsonb_array_elements(permission_rows) as item(value)
     where jsonb_typeof(item.value) <> 'object'
-       or coalesce(item.value->>'module_key','') !~ '^m(0[1-9]|[1-7][0-9]|8[0-5])$'
+       or coalesce(item.value->>'module_key','') !~ '^m[0-9]+
+  ) then
+    raise exception 'Invalid module key in permission list.';
+  end if;
+  if (
+    select count(*) <> count(distinct item.value->>'module_key')
+    from jsonb_array_elements(permission_rows) as item(value)
+  ) then
+    raise exception 'Duplicate module keys are not allowed.';
+  end if;
+  if not exists (
+    select 1 from public.profiles
+    where id = target_user and role = 'custom_admin'
+  ) then
+    raise exception 'Target must be an existing Custom Admin.';
+  end if;
+
+  delete from public.admin_module_permissions where user_id = target_user;
+  insert into public.admin_module_permissions(user_id,module_key,can_view,can_write,can_approve)
+  select target_user,item.value->>'module_key',true,true,true
+  from jsonb_array_elements(permission_rows) as item(value);
+end;
+$function$;
+
   ) then
     raise exception 'Invalid module key in permission list.';
   end if;
