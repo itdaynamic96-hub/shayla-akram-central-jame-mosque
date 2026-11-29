@@ -641,6 +641,9 @@ assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').re
 
 
 # Website donation: each payment method has its own add-entry category and supports multiple records.
+assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in donation_page, 'Donation: amount selection must match the demo two-column giving layout with impact panel'
+assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
+
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
 donation_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
