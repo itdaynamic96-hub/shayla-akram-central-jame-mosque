@@ -289,9 +289,168 @@ alter table public.profiles add constraint profiles_role_check check (role in (
 ));
 create table if not exists public.module_records(
  id uuid primary key default gen_random_uuid(),
- module_key text not null check(module_key ~ '^m(0[1-9]|[1-5][0-9]|60)$'),
+ module_key text not null check(module_key ~ '^m[0-9]+$'),,
  institution text not null check(institution in ('mosque','foundation','both')),
- title text not null check(length(trim(title)) between 1 and 180),
+ title text not null check(length(trim(title)) >= 1),
+ data jsonb not null default '{}'::jsonb,
+ status text not null default 'draft' check(status in ('draft','pending','approved','published','archived','rejected')),
+ created_by uuid not null references auth.users(id),
+ approved_by uuid references auth.users(id),
+ approved_at timestamptz,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists module_records_key_updated_idx on public.module_records(module_key,updated_at desc);
+create index if not exists module_records_institution_idx on public.module_records(institution,status);
+alter table public.module_records enable row level security;
+create or replace function public.module_record_access(target_key text,target_institution text,write_access boolean default false)
+returns boolean language sql stable security definer set search_path=public, pg_temp
+as $$
+ select exists(
+  select 1 from public.profiles p
+  where p.id=auth.uid()
+    and (
+      p.role='super_admin'
+      or (
+        p.role='custom_admin'
+        and (p.institution='both' or p.institution=target_institution)
+        and exists(
+          select 1 from public.admin_module_permissions mp
+          where mp.user_id=p.id and mp.module_key=target_key
+            and mp.can_view
+            and (not write_access or mp.can_write)
+        )
+      )
+      or (substring(target_key from 2)::integer between 1 and 6 and p.role='admin')
+      or (target_key='m04' and p.role in ('admin','website_admin','editor') and p.institution in ('both','mosque') and target_institution='mosque')
+      or (substring(target_key from 2)::integer between 7 and 20 and p.role in ('admin','website_admin','editor'))
+      or (substring(target_key from 2)::integer between 21 and 30 and p.role in ('admin','mosque_admin','manager') and p.institution in ('both','mosque') and target_institution='mosque')
+      or (substring(target_key from 2)::integer between 31 and 40 and p.role in ('admin','foundation_admin','manager') and p.institution in ('both','foundation') and target_institution='foundation')
+      or (substring(target_key from 2)::integer between 41 and 50 and p.role in ('admin','accounts_manager','accountant') and (p.institution='both' or p.institution=target_institution) and target_institution in ('mosque','foundation'))
+      or (target_key='m51' and p.role in ('admin','mosque_admin','accounts_manager','accountant') and p.institution in ('both','mosque') and target_institution='mosque' and (not write_access or p.role='admin'))
+      or (substring(target_key from 2)::integer between 52 and 60 and p.role='admin')
+      or (target_key='m61' and p.role in ('admin','mosque_admin','manager') and p.institution in ('both','mosque') and target_institution='mosque')
+    )
+    and (not write_access or p.role not in ('auditor','viewer'))
+ );
+$$;
+
+create or replace function public.module_record_approval_access(target_key text,target_institution text)
+returns boolean language sql stable security definer set search_path=public
+as $$
+ select exists(select 1 from public.profiles p where p.id=auth.uid() and
+ (p.role='super_admin' or
+  (substring(target_key from 2)::integer between 21 and 30 and p.role in ('admin','mosque_admin') and p.institution in ('both','mosque')) or
+  (substring(target_key from 2)::integer between 31 and 40 and p.role in ('admin','foundation_admin') and p.institution in ('both','foundation')) or
+  (substring(target_key from 2)::integer between 41 and 50 and p.role in ('admin','accounts_manager') and (p.institution='both' or p.institution=target_institution)) or
+  (substring(target_key from 2)::integer between 7 and 20 and p.role in ('admin','website_admin'))));
+$$;
+create or replace function public.guard_module_record_publication()
+returns trigger language plpgsql security definer set search_path=public
+as $guard$
+begin
+ if new.status in ('approved','published') then
+   if not public.module_record_approval_access(new.module_key,new.institution) then
+     raise exception 'Only an authorized approver may approve or publish this record.';
+   end if;
+   if new.approved_by is distinct from auth.uid() or new.approved_at is null then
+     raise exception 'Approval identity and timestamp are required.';
+   end if;
+ end if;
+ return new;
+end;
+$guard$;
+drop trigger if exists module_record_publication_guard on public.module_records;
+create trigger module_record_publication_guard before insert or update on public.module_records
+for each row execute function public.guard_module_record_publication();
+drop policy if exists "module records read by role" on public.module_records;
+create policy "module records read by role" on public.module_records for select to authenticated using(public.module_record_access(module_key,institution,false));
+drop policy if exists "module records insert by role" on public.module_records;
+create policy "module records insert by role" on public.module_records for insert to authenticated with check(public.module_record_access(module_key,institution,true) and created_by=(select auth.uid()) and status in ('draft','pending'));
+drop policy if exists "module records update by role" on public.module_records;
+create policy "module records update by role" on public.module_records for update to authenticated using(public.module_record_access(module_key,institution,true)) with check(public.module_record_access(module_key,institution,true) and (status not in ('approved','published') or public.module_record_approval_access(module_key,institution)));
+drop policy if exists "module records delete by super admin" on public.module_records;
+create policy "module records delete by super admin" on public.module_records for delete to authenticated using(public.has_access(array['super_admin'],null));
+grant select,insert,update,delete on public.module_records to authenticated;
+
+-- Department administrators may review their own institution's accounts and budgets.
+drop policy if exists "managers approve and edit" on public.ledger_entries;
+create policy "managers approve and edit" on public.ledger_entries for update to authenticated
+using (public.has_access(array['super_admin','accounts_manager','mosque_admin','foundation_admin'], institution))
+with check (public.has_access(array['super_admin','accounts_manager','mosque_admin','foundation_admin'], institution));
+drop policy if exists "accounts managers manage budgets" on public.budgets;
+create policy "accounts managers manage budgets" on public.budgets for all to authenticated
+using (public.has_access(array['super_admin','accounts_manager','mosque_admin','foundation_admin'],institution))
+with check (public.has_access(array['super_admin','accounts_manager','mosque_admin','foundation_admin'],institution) and created_by=auth.uid());
+
+create or replace function public.log_module_record_change()
+returns trigger language plpgsql security definer set search_path=public
+as $$
+begin
+ insert into public.audit_logs(actor,table_name,record_id,action,before_data,after_data)
+ values(auth.uid(),'module_records',coalesce(new.id,old.id)::text,tg_op,
+ case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) else null end,
+ case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) else null end);
+ if tg_op='DELETE' then return old; end if;
+ return new;
+end;
+$$;
+drop trigger if exists module_records_audit_trigger on public.module_records;
+create trigger module_records_audit_trigger after insert or update or delete on public.module_records
+for each row execute function public.log_module_record_change();
+
+-- Least-privilege RPC grants: trigger functions are not public RPC endpoints.
+revoke all on function public.create_profile_for_new_user() from public,anon,authenticated;
+revoke all on function public.log_ledger_change() from public,anon,authenticated;
+revoke all on function public.protect_ledger_history() from public,anon,authenticated;
+revoke all on function public.guard_public_content_publish() from public,anon,authenticated;
+revoke all on function public.has_access(text[],text) from public,anon;
+grant execute on function public.has_access(text[],text) to authenticated;
+
+-- Foreign-key indexes for profiles and financial/content records.
+create index if not exists announcements_created_by_idx on public.announcements(created_by);
+create index if not exists audit_logs_actor_idx on public.audit_logs(actor);
+create index if not exists budgets_created_by_idx on public.budgets(created_by);
+create index if not exists ledger_entries_approved_by_idx on public.ledger_entries(approved_by);
+create index if not exists ledger_entries_created_by_idx on public.ledger_entries(created_by);
+create index if not exists site_content_created_by_idx on public.site_content(created_by);
+
+
+-- Super Admin controlled Admin dashboard composition.
+create table if not exists public.admin_dashboard_settings (
+  id text primary key default 'default' check (id = 'default'),
+  settings jsonb not null default '{
+    "metrics":["income","expense","pending","members","events","tasks","projects","reports"],
+    "sections":["shortcuts","finance","upcoming","recent"],
+    "quick_modules":["m04","m05","m06","m13","m14","m15","m16","m32","m61","m62","m63","m64","m74"]
+  }'::jsonb,
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+alter table public.admin_dashboard_settings enable row level security;
+drop policy if exists "authenticated read dashboard settings" on public.admin_dashboard_settings;
+create policy "authenticated read dashboard settings"
+on public.admin_dashboard_settings for select to authenticated using (true);
+drop policy if exists "super admins insert dashboard settings" on public.admin_dashboard_settings;
+create policy "super admins insert dashboard settings"
+on public.admin_dashboard_settings for insert to authenticated
+with check (public.has_access(array['super_admin'], null) and updated_by = (select auth.uid()));
+drop policy if exists "super admins update dashboard settings" on public.admin_dashboard_settings;
+create policy "super admins update dashboard settings"
+on public.admin_dashboard_settings for update to authenticated
+using (public.has_access(array['super_admin'], null))
+with check (public.has_access(array['super_admin'], null) and updated_by = (select auth.uid()));
+grant select, insert, update on public.admin_dashboard_settings to authenticated;
+insert into public.admin_dashboard_settings(id, settings)
+values ('default', '{
+  "metrics":["income","expense","pending","members","events","tasks","projects","reports"],
+  "sections":["shortcuts","finance","upcoming","recent"],
+  "quick_modules":["m04","m05","m06","m13","m14","m15","m16","m32","m61","m62","m63","m64","m74"]
+}'::jsonb)
+on conflict (id) do nothing;
+),
+ institution text not null check(institution in ('mosque','foundation','both')),
+ title text not null check(length(trim(title)) >= 1),
  data jsonb not null default '{}'::jsonb,
  status text not null default 'draft' check(status in ('draft','pending','approved','published','archived','rejected')),
  created_by uuid not null references auth.users(id),

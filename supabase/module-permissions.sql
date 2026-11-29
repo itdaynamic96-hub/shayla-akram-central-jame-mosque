@@ -9,7 +9,7 @@ alter table public.profiles add constraint profiles_role_check check (role in (
 
 create table if not exists public.admin_module_permissions (
  user_id uuid not null references auth.users(id) on delete cascade,
- module_key text not null check(module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$'),
+ module_key text not null check(module_key ~ '^m[0-9]+$'),
  can_view boolean not null default true,
  can_write boolean not null default false,
  can_approve boolean not null default false,
@@ -96,7 +96,7 @@ begin
  if auth.role() <> 'service_role' then
    raise exception 'Only the trusted server function may replace module permissions.';
  end if;
- if jsonb_typeof(permission_rows) <> 'array' or jsonb_array_length(permission_rows) > 85 then
+ if jsonb_typeof(permission_rows) <> 'array' then
    raise exception 'Invalid module permission list.';
  end if;
  delete from public.admin_module_permissions where user_id=target_user;
@@ -236,10 +236,9 @@ using (
  )
 );
 
--- Keep the 500-word Basic-package module allowlist, but include the separately private mosque-member register (m61).
+-- Module records have no fixed module allowlist; RLS and per-user grants control access.
 alter table public.module_records drop constraint if exists module_records_mosque_basic_module_key_check;
-alter table public.module_records add constraint module_records_mosque_basic_module_key_check
- check (institution <> 'mosque' or module_key = any(array['m01','m02','m03','m04','m05','m06','m07','m08','m09','m10','m11','m12','m13','m14','m15','m61']::text[]));
+-- No fixed module allowlist: custom module keys are permitted when granted by RLS.
 alter table public.module_records drop constraint if exists module_records_m61_mosque_only_check;
 alter table public.module_records add constraint module_records_m61_mosque_only_check check (module_key <> 'm61' or institution='mosque');
 
@@ -267,6 +266,6 @@ create policy "super admins delete module permissions" on public.admin_module_pe
  for delete to authenticated using(public.has_access(array['super_admin'],null));
 
 alter table public.module_records drop constraint if exists module_records_module_key_check;
-alter table public.module_records add constraint module_records_module_key_check check (module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$');
+alter table public.module_records add constraint module_records_module_key_check check (module_key ~ '^m[0-9]+$');
 alter table public.admin_module_permissions drop constraint if exists admin_module_permissions_module_key_check;
-alter table public.admin_module_permissions add constraint admin_module_permissions_module_key_check check (module_key ~ '^m(0[1-9]|[1-5][0-9]|6[01])$');
+alter table public.admin_module_permissions add constraint admin_module_permissions_module_key_check check (module_key ~ '^m[0-9]+$');

@@ -34,15 +34,15 @@ async function render(workspace) {
  <section class="dash-panel" style="margin:14px 0">
   <div class="dash-section-head"><div><h3>নতুন সদস্য নিবন্ধন</h3><p>মাসিক নির্ধারিত চাঁদা ও যোগাযোগের তথ্য</p></div></div>
   <form id="chandaMemberForm" class="formgrid">
-   <div><label>সদস্যের নাম</label><input id="cmName" required maxlength="140"></div>
-   <div><label>পিতার নাম</label><input id="cmFather" maxlength="140"></div>
-   <div><label>মোবাইল নম্বর</label><input id="cmPhone" inputmode="tel" maxlength="30"></div>
+   <div><label>সদস্যের নাম</label><input id="cmName" required></div>
+   <div><label>পিতার নাম</label><input id="cmFather"></div>
+   <div><label>মোবাইল নম্বর</label><input id="cmPhone" inputmode="tel"></div>
    <div><label>মাসিক চাঁদা (টাকা)</label><input id="cmAmount" type="number" min="1" step="0.01" required></div>
    <div><label>প্রতি মাসে নির্ধারিত তারিখ</label><input id="cmDay" type="number" min="1" max="28" value="1" required></div>
-   <div><label>ঠিকানা</label><input id="cmAddress" maxlength="500"></div>
+   <div><label>ঠিকানা</label><input id="cmAddress"></div>
    <div><label>অনুস্মারক পদ্ধতি</label><select id="cmChannel"><option value="in_app">অ্যাডমিন প্যানেলের নোটিফিকেশন</option><option value="sms">SMS (সার্ভিস সংযোগ প্রয়োজন)</option><option value="whatsapp">WhatsApp (API সংযোগ প্রয়োজন)</option><option value="email">ইমেইল (ঠিকানা ও সার্ভিস প্রয়োজন)</option></select></div>
    <div><label>যোগাযোগে সম্মতি</label><select id="cmConsent"><option value="false">এখনো সম্মতি নেওয়া হয়নি</option><option value="true">সম্মতি নেওয়া হয়েছে</option></select></div>
-   <div style="grid-column:1/-1"><label>বিশেষ নোট</label><input id="cmNotes" maxlength="500"></div>
+   <div style="grid-column:1/-1"><label>বিশেষ নোট</label><input id="cmNotes"></div>
    <div style="grid-column:1/-1"><button type="submit" id="cmSubmit" ${canWrite()?'':'disabled'}>সদস্য সংরক্ষণ করুন</button></div>
   </form>
   <p id="chandaError" class="error" hidden></p>
@@ -55,8 +55,8 @@ async function render(workspace) {
    <div style="grid-column:1/-1"><label>কোন কোন মাসের চাঁদা জমা দিয়েছেন?</label><div id="cpMonthOptions" class="formgrid"><p class="muted">প্রথমে চাঁদাদাতা নির্বাচন করুন।</p></div><small id="cpMonthTotal" class="muted">নির্বাচিত মাসের মোট বকেয়া: ৳ ০</small></div>
    <div><label>জমার পরিমাণ (টাকা)</label><input id="cpAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: ৫০০০"></div>
    <div><label>পেমেন্ট পদ্ধতি</label><select id="cpMethod"><option value="cash">নগদ</option><option value="bank">ব্যাংক</option><option value="bkash">বিকাশ</option><option value="nagad">নগদ (Nagad)</option><option value="other">অন্যান্য</option></select></div>
-   <div><label>রেফারেন্স/ট্রানজেকশন নম্বর</label><input id="cpReference" maxlength="120" placeholder="ঐচ্ছিক"></div>
-   <div><label>জমার বিবরণ</label><input id="cpMemo" maxlength="300" placeholder="ঐচ্ছিক"></div>
+   <div><label>রেফারেন্স/ট্রানজেকশন নম্বর</label><input id="cpReference" placeholder="ঐচ্ছিক"></div>
+   <div><label>জমার বিবরণ</label><input id="cpMemo" placeholder="ঐচ্ছিক"></div>
    <div style="grid-column:1/-1"><button type="submit" id="cpSubmit">চাঁদা জমা সংরক্ষণ করুন</button></div>
   </form>
  </section>

@@ -139,6 +139,27 @@ assert 'admin_dashboard_settings' in admin_modules and 'dashboardSettingsToggle'
 assert 'data-dash-metric' in admin_modules and 'data-dash-section' in admin_modules and 'data-dash-module' in admin_modules, 'Admin: dashboard visibility controls are incomplete'
 assert 'admin_dashboard_settings' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8'), 'Admin: dashboard settings schema is missing'
 assert 'super admins update dashboard settings' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8').lower(), 'Admin: dashboard settings must be Super Admin controlled'
+
+# No application-defined character limits on admin-authored text or module record titles.
+admin_module_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
+admin_page_text=(ROOT/'admin.html').read_text(encoding='utf-8')
+assert 'maxlength=' not in admin_module_text.lower() and 'maxlength=' not in admin_page_text.lower(), 'Admin: written content fields must not impose HTML maxlength caps'
+for text_path in ('accounts.html','accounts-dashboard.js','chanda-admin.js'):
+    assert 'maxlength=' not in (ROOT/text_path).read_text(encoding='utf-8').lower(), f'{text_path}: written content fields must not impose HTML maxlength caps'
+assert 'fullName.length > 120' not in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8')
+assert 'jobTitle.length > 100' not in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8')
+
+assert '.slice(0,180)' not in admin_module_text, 'Admin: module titles must not be silently truncated'
+for schema_path in ('supabase/schema.sql','supabase/admin-modules.sql'):
+    schema_text=(ROOT/schema_path).read_text(encoding='utf-8')
+    assert "module_key text not null check(module_key ~ '^m[0-9]+$')" in schema_text, f'{schema_path}: module keys must not stop at a fixed module number'
+    assert 'length(trim(title)) between 1 and 180' not in schema_text, f'{schema_path}: module record titles must not have a fixed character cap'
+assert 'window.ADMIN_MODULES' in (ROOT/'admin-users.js').read_text(encoding='utf-8')
+assert 'Number(m.key.slice(1)) > 85' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin staff permission selector must include modules beyond m85'
+assert '/admin=(m\\d+)/' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Admin module routing must support three-digit module keys'
+assert "check (module_key ~ '^m[0-9]+$');" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permissions migration must not cap module keys at m85'
+assert 'module_records_mosque_basic_module_key_check' in (ROOT/'supabase/migrations/20261129180000_unlimited_module_permissions_and_text.sql').read_text(encoding='utf-8'), 'Migration must remove the legacy module allowlist'
+
 print('Admin Panel checks passed: 86 module definitions, module JS syntax, and RLS migration markers.')
 
 assert 'staffManager' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: Super Admin account manager is missing'
@@ -153,17 +174,17 @@ assert 'querySelectorAll' in (ROOT/'admin-users.js').read_text(encoding='utf-8')
 assert 'staffManager' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Super Admin account panel must remain visible after module shell starts'
 
 permission_edge=(ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8')
-assert 'keys.length > 85' in permission_edge, 'Permissions: Edge Function must accept up to all 85 modules'
+assert 'const validModuleKey = (key: string) => /^m[0-9]+$/.test(key);' in permission_edge and 'keys.length > 85' not in permission_edge, 'Permissions: Edge Function must accept an unbounded list of numeric module keys'
 assert 'can_write: true' in permission_edge and 'can_approve: true' in permission_edge, 'Permissions: selected modules must grant full module activity to one worker'
 permission_migration=(ROOT/'supabase/migrations/20261125111114_accounts_permission_cap_85_and_missing_fk_indexes.sql').read_text(encoding='utf-8')
-assert 'jsonb_array_length(permission_rows) > 85' in permission_migration, 'Permissions: database RPC limit must match the 85 module UI'
+assert 'jsonb_array_length(permission_rows) > 85' not in permission_migration, 'Permissions: database RPC must not impose a fixed module-count cap'
 assert 'account_obligation_payments_obligation_id_idx' in permission_migration and 'ledger_entries_bank_account_id_idx' in permission_migration, 'Accounts: missing foreign-key indexes must be covered'
 reversal_migration=(ROOT/'supabase/migrations/20261125111837_accounts_single_operator_can_reverse_own_journal.sql').read_text(encoding='utf-8')
 assert 'journal creator cannot approve their own reversal' not in reversal_migration.lower(), 'Accounts: the assigned single operator must be allowed to reverse their own journal'
 assert 'source_id' in reversal_migration and "set status='reversed'" in reversal_migration, 'Accounts: journal reversal must retain its audit link and original status history'
 assert 'replace_admin_module_permissions' in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Permissions must be replaced atomically by a server-only RPC'
-assert 'jsonb_array_length(permission_rows) > 85' in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Fresh database setup must accept all 85 Admin modules'
-assert "replace(d,'jsonb_array_length(permission_rows) > 60','jsonb_array_length(permission_rows) > 85')" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permission migration must repair legacy 60-module permission caps'
+assert 'jsonb_array_length(permission_rows) > 85' not in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Fresh database setup must not cap the number of Admin modules'
+assert "replace(d,'jsonb_array_length(permission_rows) > 60','false')" in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Granular permission migration must remove legacy module-count caps'
 assert 'admin.rpc("replace_admin_module_permissions"' in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8'), 'Edge Function must use the atomic permission RPC'
 
 assert 'hasAccountModule' in (ROOT/'accounts.html').read_text(encoding='utf-8'), 'Accounts panel must honor per-module grants'
@@ -243,8 +264,8 @@ assert 'data-payroll-slip' in enterprise_js, 'Accounts: printable salary slip ac
 assert 'range(offset,offset+499)' in enterprise_js, 'Accounts: cash/bank report pagination is missing'
 assert "allowed('m70')" in enterprise_js and "allowed('m66')" in enterprise_js and "allowed('m79')" in enterprise_js, 'Accounts: enterprise modules must honor dedicated payroll, bank/cash and audit grants'
 # The 61st mosque-member register must be valid but remain private.
-assert "m61" in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin users: module 61 is missing from permission assignment'
-assert "6[01]" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database permissions must accept module 61'
+assert "m61" in (ROOT/'admin-modules.js').read_text(encoding='utf-8') and "window.ADMIN_MODULES" in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin users: all registered modules, including module 61, must be available for permission assignment'
+assert "module_key ~ '^m[0-9]+$'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database permissions must accept all numeric module keys'
 assert "target_key='m61'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database module access must explicitly authorize mosque member register'
 assert "target_key='m51'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Member module 51 must allow mosque/account read access with admin-only writes'
 assert "m.n===51||m.n===61||m.n===85||m.g===2" in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Member module 51 must be scoped to mosque records'
@@ -398,7 +419,7 @@ assert 'book_balance,status,notes,created_by' in recon_fix and 'grant insert,del
 assert "if(i===22){renderMessageCenter().catch(showError);return}" in dashboard_js and "if(i===1){renderIncomeManagement().catch(showError);return}" in dashboard_js and "if(i===23){renderIncomeManagement().catch(showError);return}" in dashboard_js, 'Messaging must retain its route and income management must include monthly chanda'
 assert "const panel=el('accountsMessaging')" in dashboard_js and 'await loadChanda()' in dashboard_js, 'Messaging and monthly chanda modules must load their dedicated panels'
 assert "Object.fromEntries(modules.map((_,i)=>[i,'m'+String(62+i).padStart(2,'0')]))" in dashboard_js, 'Every Accounts module must use a unique permission key'
-assert 'মোট ৮৫টি' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin must include all 24 detailed Accounts permissions'
+assert 'window.ADMIN_MODULES' in (ROOT/'admin-users.js').read_text(encoding='utf-8') and 'মোট ৮৫টি' not in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin staff permissions must load the full module registry without a fixed count'
 assert 'm85' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Monthly chanda permission must be assignable from Admin'
 assert 'n >= 41 && n <= 50' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Legacy grouped Accounts grants must not be assigned to new staff'
 assert 'm84' in (ROOT/'admin-users.js').read_text(encoding='utf-8') and 'm62' in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'All 24 Accounts module permissions must be assignable from Admin'
@@ -410,9 +431,9 @@ assert len(re.findall(r"'[^']*'",module_definitions))==24 and "'দাতা ও
 assert "if(i===3){renderDonations().catch(showError);return}" in accounts_dashboard_source, 'Donor and donation module must open its dedicated page'
 assert 'filter(i=>allowed.has(moduleKeys[i]))' in accounts_dashboard_source, 'Accounts sidebar must continue enforcing each user\'s granular view permissions'
 assert "allowed.add(moduleKeys[22])" in (ROOT/'accounts-dashboard.js').read_text(encoding='utf-8') and "allowed.add(moduleKeys[23])" in (ROOT/'accounts-dashboard.js').read_text(encoding='utf-8'), 'Messaging and monthly chanda must be inserted into the ordered module set'
-assert 'm(0[1-9]|[1-7][0-9]|8[0-5])' in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8'), 'Secure staff account endpoint must accept the expanded module key range'
+assert '^m[0-9]+$' in (ROOT/'supabase/functions/admin-create-user/index.ts').read_text(encoding='utf-8'), 'Secure staff account endpoint must accept unbounded numeric module keys'
 assert (ROOT/'supabase/accounts-granular-module-access.sql').exists(), 'Detailed Accounts RLS and module permission migration source is missing'
-assert 'jsonb_array_length(permission_rows) > 85' in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Permission replacement RPC must support all 85 modules'
+assert 'jsonb_array_length(permission_rows) > 85' not in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Permission replacement RPC must have no fixed module-count cap'
 assert 'm84' in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8') and 'm85' in (ROOT/'supabase/accounts-granular-module-access.sql').read_text(encoding='utf-8'), 'Messaging and monthly chanda must be separately secured'
 assert 'max-width:none' in (ROOT/'accounts-dashboard.css').read_text(encoding='utf-8'), 'Accounts dashboard must use full available width'
 assert "hasAccountModule('m71','can_write')" in (ROOT/'accounts.html').read_text(encoding='utf-8'), 'Budget form must use its dedicated Accounts permission'
