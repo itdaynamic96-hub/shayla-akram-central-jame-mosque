@@ -606,3 +606,20 @@ assert 'চ্যানেল এখনো সংযুক্ত হয়নি' i
 assert "r.data?.permission==='অনুমোদিত'" in youtube_js and ".eq('status','published')" in youtube_js, 'YouTube: only approved and published website video posts can be queued'
 assert 'enable row level security' in youtube_migration and "public.has_access(array['super_admin','admin','website_admin'],null)" in youtube_migration, 'YouTube queue must be protected by RLS and admin-role policies'
 assert 'admin-modules.js?v=20261126-youtube-management1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
+
+
+# Donation page: public display is explicitly published, payment details stay admin-managed, and QR upload is validated.
+donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
+donation_admin=(ROOT/'accounts-dashboard.js').read_text(encoding='utf-8')
+donation_migration=(ROOT/'supabase/migrations/20261129150000_donation_public_payment_options.sql').read_text(encoding='utf-8')
+subprocess.run(['node','--check','--input-type=module'],input=donation_page,text=True,capture_output=True,check=True)
+subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
+assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}' in html, 'Donation: a dedicated top-level menu item must open the donation page directly'
+assert "donation-public.js?v=20261129-donation1" in html and "if(n===13)" in html, 'Donation: public module 13 must render the dynamic payment page'
+assert "from('donation_payment_options')" in donation_page, 'Donation: public page must load only the safe published payment view'
+assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Nagad and Bangla QR sections must be supported'
+assert "is_public boolean not null default false" in donation_migration and "security_invoker = true" in donation_migration, 'Donation: existing payment details must remain private by default and public reads must respect RLS'
+assert "account_payment_methods_public_donation_read" in donation_migration and "institution = 'mosque' and is_active = true and is_public = true" in donation_migration, 'Donation: only active, explicitly published mosque payment details may be public'
+assert "account_payment_methods_single_public_mosque_qr_idx" in donation_migration, 'Donation: at most one active published mosque QR may exist'
+assert "donation qr admins upload" in donation_migration and "accounts_feature_access('mosque', 'm66', true)" in donation_migration, 'Donation: QR upload must require mosque payment-management permission'
+assert all(x in donation_admin for x in ("data-public-payment","data-delete-payment","data-toggle-payment","qrFile","8*1024*1024","is_public:f.get('show_public')==='on'","sort_order")), 'Donation: admin must support CRUD, publish state, ordering and 8 MB QR image validation'
