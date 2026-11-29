@@ -218,7 +218,7 @@ create index if not exists module_records_created_by_idx on public.module_record
 alter table public.module_records drop constraint if exists module_records_mosque_basic_module_key_check;
 ),
  institution text not null check(institution in ('mosque','foundation','both')),
- title text not null check(length(trim(title)) between 1 and 180),
+ title text not null check(length(trim(title)) >= 1),
  data jsonb not null default '{}'::jsonb,
  status text not null default 'draft' check(status in ('draft','pending','approved','published','archived','rejected')),
  created_by uuid not null references auth.users(id),
