@@ -23,7 +23,7 @@ export async function renderDonationAdmin({workspace,user,supabase}){
  function openEditor(type,row=null){
   const m=method(type);if(!m)return;editing=row;activeType=type;
   $('donationEditorPanel').hidden=false;$('donationFormTitle').textContent=row?m.label+' তথ্য সম্পাদনা':'নতুন '+m.label+' তথ্য যোগ করুন';$('donationFormHint').textContent=m.desc+'। এই ফরমে শুধু '+m.label+'-এর তথ্য যোগ হবে।';
-  $('donationProviderFields').hidden=!!m.qr;$('donationPhoneFields').hidden=!m.phone;$('donationBankFields').hidden=!m.bank;$('donationQrFields').hidden=!m.qr;
+  $('donationProviderFields').firstElementChild.hidden=!m.bank;$('donationPhoneFields').hidden=!m.phone;$('donationBankFields').hidden=!m.bank;$('donationQrFields').hidden=!m.qr;
   $('donationProvider').required=!!m.bank;$('donationPhone').required=!!m.phone;$('donationAccount').required=!!m.bank;
   $('donationProviderLabel').textContent='ব্যাংকের নাম *';$('donationProvider').value=row?.provider_name||m.provider;
   $('donationHolder').value=row?.holder_name||'';$('donationRole').value=row?.holder_role||'';$('donationPhone').value=row?.phone_number||'';$('donationAccount').value=row?.account_number||'';$('donationBranch').value=row?.bank_branch||'';$('donationKind').value=row?.account_kind||'';$('donationSort').value=String(row?.sort_order??0);$('donationDetails').value=row?.other_details||'';$('donationActive').checked=row?!!row.is_active:true;$('donationPublic').checked=row?!!row.is_public:false;$('donationQrCurrent').textContent=row?.qr_image_url?'বর্তমান QR ছবি সংরক্ষিত আছে; নতুন ছবি দিলে প্রতিস্থাপন হবে।':'';
