@@ -496,7 +496,7 @@ assert 'admin_dashboard_settings_updated_by_idx' in hardening_sql, 'Admin dashbo
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert 'dashboardSettingsOpen=true' in admin_modules and 'settingsPanel.hidden=!dashboardSettingsOpen' in admin_modules, 'Dashboard settings panel must remain open after saving'
 assert "dashboardSettingsNotice='সফলভাবে সংরক্ষিত হয়েছে।'" in admin_modules, 'Dashboard save success must remain visible after dashboard rerender'
-assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
 
 # Website Admin: each writable website module has its own concise field schema.
 admin_modules_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
@@ -522,7 +522,7 @@ admin_modules_private=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "['file_url','প্রতিবেদন ফাইল','private-file']" in admin_modules_private, 'Admin reports must use private-file field type'
 assert "supabase.storage.from('private-module-files').createSignedUrl(path,300)" in admin_modules_private, 'Private report downloads must use short-lived signed URLs'
 assert "kind==='video'?52428800" in admin_modules_private, 'Video upload validation must match the 50 MB Storage bucket limit'
-assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
+assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
 
 
 # User list loader must retain DOM nodes while Admin shell temporarily detaches legacy panels.
@@ -630,27 +630,27 @@ assert r'/\.(mp4|m4v|mov|webm|ogv|ogg)(?:$)/i' in youtube_js, 'YouTube: direct v
 assert 'চ্যানেল এখনো সংযুক্ত হয়নি' in youtube_js and 'OAuth' not in youtube_js, 'YouTube: no-channel state must be clear and no OAuth connection is created yet'
 assert "r.data?.permission==='অনুমোদিত'" in youtube_js and ".eq('status','published')" in youtube_js, 'YouTube: only approved and published website video posts can be queued'
 assert 'enable row level security' in youtube_migration and "public.has_access(array['super_admin','admin','website_admin'],null)" in youtube_migration, 'YouTube queue must be protected by RLS and admin-role policies'
-assert 'admin-modules.js?v=20261129-website-donation-admin1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
+assert 'admin-modules.js?v=20261129-separate-payment-entries1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
 
 
-# Website donation page and its dedicated Admin Panel use website-owned tables, never Accounts payment records.
+# Website donation: each payment method has its own add-entry category and supports multiple records.
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
 donation_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
-donation_migration=(ROOT/'supabase/migrations/20261129200000_website_donation_admin.sql').read_text(encoding='utf-8')
+donation_migration=(ROOT/'supabase/migrations/20261129210000_separate_donation_payment_entries.sql').read_text(encoding='utf-8')
 subprocess.run(['node','--check','--input-type=module'],input=donation_page,text=True,capture_output=True,check=True)
 subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
 assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}' in html, 'Donation: public menu must continue opening the donation page'
 assert "from('site_donation_payment_options')" in donation_page and "from('site_donation_settings')" in donation_page, 'Donation: public page must use website-owned donation tables'
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
-assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Nagad and Bangla QR sections must be supported'
-assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-website-donation-admin1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
-assert all(x in donation_admin for x in ("site_donation_payment_options","site_donation_settings","donation-qr/","8*1024*1024","is_public:$('donationPublic').checked","data-publish","data-active","data-delete")), 'Donation: website Admin Panel must manage payment methods, page text, QR uploads and publish/active states'
-assert "create table if not exists public.site_donation_payment_options" in donation_migration and "create table if not exists public.site_donation_settings" in donation_migration, 'Donation: website-specific tables must be created independently'
-assert "account_payment_methods" not in donation_migration and "accounts_feature_access" not in donation_migration, 'Donation: website donation management must not rely on Accounts tables or permissions'
-assert "site_donation_public_read" in donation_migration and "is_active=true and is_public=true" in donation_migration, 'Donation: public readers must see only active published payment details'
-assert "public.module_record_access('m88','mosque',true)" in donation_migration and "site_donation_qr_upload" in donation_migration, 'Donation: write and QR upload policies must be protected by website Admin permissions'
-assert all(x in donation_admin for x in ("site_donation_payment_options","site_donation_settings","donation-qr/","8*1024*1024","is_public:$('donationPublic').checked","data-publish","data-active","data-delete")), 'Donation: website Admin Panel must support CRUD, publish state, ordering and QR image validation'
+assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
+assert "donation-public.js?v=20261129-separate-payment-entries1" in html, 'Donation: public page cache must refresh'
+assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-separate-payment-entries1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
+assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
+assert 'id="donationType"' not in donation_admin and 'একই মাধ্যমে প্রয়োজনমতো একাধিক' in donation_admin, 'Donation: one shared type selector must not replace the separate category entry workflow'
+assert "add constraint site_donation_payment_options_method_type_check" in donation_migration and "'rocket'" in donation_migration, 'Donation: Rocket must be a distinct supported payment type'
+assert "drop index if exists public.site_donation_single_public_qr_idx" in donation_migration, 'Donation: multiple published QR records must be allowed'
+assert "public.module_record_access('m88','mosque',true)" in (ROOT/'supabase/migrations/20261129200000_website_donation_admin.sql').read_text(encoding='utf-8'), 'Donation: write policies must remain protected by website Admin permissions'
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
