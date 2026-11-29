@@ -102,7 +102,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (fullName.length < 2) {
       return json({ error: "নাম কমপক্ষে ২ অক্ষরের দিন।" }, 400);
     }
-    if (jobTitle.length < 2 || jobTitle.length > 100) {
+    if (jobTitle.length < 2) {
       return json({ error: "প্রাতিষ্ঠানিক পদবি নির্বাচন করুন।" }, 400);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
