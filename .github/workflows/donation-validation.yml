@@ -3,6 +3,7 @@ name: Donation feature validation
 on:
   push:
     branches:
+      - main
       - feature/donation-management
   pull_request:
     branches:
