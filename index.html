@@ -401,6 +401,42 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 }
 @media(max-width:420px){.top .brand strong{font-size:42px!important}.top .brand small{font-size:11px!important}.top .lang{font-size:9px!important;padding:4px 5px!important}}
 </style>
+<style id="live-donation-and-nav-polish">
+/* The dropdown portal uses inline display state; avoid !important so closeMenus() can hide it. */
+.dropdown.nav-portal{position:fixed!important;z-index:1000;min-width:0;max-width:calc(100vw - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;white-space:normal}
+/* Premium styling for the REAL donation module, not only its standalone demo. */
+#detailItems.donation-public-root>.donation-page-hero{min-height:260px;padding:clamp(25px,4vw,46px);border:1px solid #d5b66c;border-radius:25px;background:radial-gradient(circle at 88% 12%,#e7d39b33,transparent 28%),linear-gradient(125deg,#082b20 0%,#174b35 58%,#216348 100%);box-shadow:0 20px 48px #0d352522}
+#detailItems.donation-public-root>.donation-page-hero:after{content:"۞";position:absolute;right:clamp(20px,5vw,70px);bottom:-42px;color:#f4dfaa18;font-size:190px;line-height:1;pointer-events:none}
+#detailItems.donation-public-root .donation-page-kicker{display:inline-flex;padding:7px 13px;border:1px solid #f1d99a55;border-radius:999px;background:#ffffff10}
+#detailItems.donation-public-root .donation-page-hero h2{max-width:850px;font-size:clamp(27px,4vw,43px);line-height:1.3}
+#detailItems.donation-public-root .donation-page-hero p{max-width:820px;font-size:16px;line-height:1.95}
+#detailItems.donation-public-root .donation-page-chips{gap:9px}
+#detailItems.donation-public-root .donation-page-chips span{padding:7px 13px;border-color:#f1d99a66;background:#ffffff16}
+#detailItems.donation-public-root .donation-primary-btn{min-height:48px;padding:11px 22px;border:1px solid #f3d995;border-radius:999px;background:linear-gradient(120deg,#e4c477,#f5e2ad);color:#173b2a;font-weight:800;box-shadow:0 9px 22px #001e1430}
+#detailItems.donation-public-root .donation-purpose-block{padding:clamp(17px,3vw,28px);border:1px solid #d8c99f;border-radius:23px;background:linear-gradient(145deg,#fffefa,#f1ecdd);box-shadow:0 12px 30px #163b2910}
+#detailItems.donation-public-root .donation-purpose-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#detailItems.donation-public-root .donation-purpose-card{position:relative;display:flex;min-height:235px;flex-direction:column;align-items:flex-start;padding:22px;border:1px solid #ffffff50;border-radius:21px;box-shadow:0 12px 26px #143c2924;transition:transform .22s,box-shadow .22s}
+#detailItems.donation-public-root .donation-purpose-card:nth-child(1){background:linear-gradient(145deg,#0c6849,#15966b);color:#fff}
+#detailItems.donation-public-root .donation-purpose-card:nth-child(2){background:linear-gradient(145deg,#a96a16,#d99b32);color:#fff}
+#detailItems.donation-public-root .donation-purpose-card:nth-child(3){background:linear-gradient(145deg,#185b9b,#3188c5);color:#fff}
+#detailItems.donation-public-root .donation-purpose-card:nth-child(4){background:linear-gradient(145deg,#087d80,#20a6a0);color:#fff}
+#detailItems.donation-public-root .donation-purpose-card:nth-child(5){background:linear-gradient(145deg,#6541a0,#9164c7);color:#fff}
+#detailItems.donation-public-root .donation-purpose-card:hover{transform:translateY(-5px);box-shadow:0 18px 34px #143c2935}
+#detailItems.donation-public-root .donation-purpose-icon{width:52px;height:52px;border:1px solid #ffffff55;border-radius:17px;background:#ffffff25;color:#fff;font-size:27px}
+#detailItems.donation-public-root .donation-purpose-card h3{margin:13px 0 6px;color:#fff;font-size:19px;line-height:1.45}
+#detailItems.donation-public-root .donation-purpose-card p{margin:0 0 16px;color:#f4f8f5;font-size:13px;line-height:1.85}
+#detailItems.donation-public-root .donation-purpose-action{margin-top:auto;padding:8px 14px;border:1px solid #ffffff;border-radius:999px;background:#ffffffed;color:#174431;font-size:12px;font-weight:800}
+#detailItems.donation-public-root .donation-purpose-action:hover{background:#fff;color:#0a6c4c;transform:translateY(-1px)}
+#detailItems.donation-public-root .donation-verse-card{padding:clamp(25px,4vw,42px);border-radius:23px;background:linear-gradient(125deg,#0d3527,#1c5a40);color:#fff0c8;box-shadow:0 18px 38px #103b2b24}
+#detailItems.donation-public-root .donation-verse-text{color:#fff0c8}
+#detailItems.donation-public-root .donation-verse-source{color:#ead49b}
+#detailItems.donation-public-root .donation-payment-intro{padding:12px 4px}
+#detailItems.donation-public-root .donation-section .donation-card{border-radius:19px}
+#detailItems.donation-public-root .donation-notice{border-radius:19px}
+@media(max-width:900px){#detailItems.donation-public-root .donation-purpose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#detailItems.donation-public-root>.donation-page-hero{min-height:0;padding:24px 20px;border-radius:20px}#detailItems.donation-public-root>.donation-page-hero:after{font-size:110px;right:10px;bottom:-25px}#detailItems.donation-public-root .donation-purpose-grid{grid-template-columns:1fr}#detailItems.donation-public-root .donation-purpose-card{min-height:0;display:flex;align-items:flex-start;padding:20px}#detailItems.donation-public-root .donation-purpose-card h3{margin:10px 0 5px}#detailItems.donation-public-root .donation-purpose-action{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){#detailItems.donation-public-root .donation-purpose-card{transition:none}}
+</style>
 </head><body>
 <header class="top"><div class="brand"><div class="mark">☪</div><div><strong data-home-text="header_title">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small data-home-text="header_subtitle">শায়লা আকরাম কেন্দ্রীয় ফাউন্ডেশন</small></div></div><span class="lang" aria-label="বাংলা প্রধান সংস্করণ" data-home-text="header_language">বাংলা ওয়েবসাইট</span></header>
 <div class="navwrap"><nav class="nav" id="nav" aria-label="প্রধান মেনু"></nav></div>
@@ -620,7 +656,7 @@ function openPublishedPage(slug){
  history.replaceState(null,'','#page-'+key);window.scrollTo({top:0,behavior:'smooth'});closeMenus();
 }
 function openModule(n){const m=modules.find(x=>x.n===n);if(!m)return;activeModule=n;$('home').classList.add('hidden');$('detail').classList.remove('hidden');$('crumb').textContent='মডিউল '+bnDigits(m.n)+' / '+m.name;$('detailGroup').textContent='সাকছিপাড়া শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ · প্রকাশিত তথ্য';$('detailTitle').textContent=m.name;$('detailDesc').textContent=m.desc;const root=$('detailItems');root.replaceChildren();if(n===13){$('detailTitle').textContent='দান ও অনুদান';$('detailDesc').textContent='ব্যাংক, বিকাশ, নগদ ও বাংলা QR কোডের মাধ্যমে মসজিদে অনুদান পাঠান।';import('./donation-public.js?v=20261129-donation-experience1').then(({renderDonationPublicPage})=>renderDonationPublicPage(root)).catch(error=>{root.textContent='অনুদানের তথ্য লোড করা যায়নি: '+(error?.message||String(error))});$('detailPending').textContent='শুধু অ্যাডমিন প্যানেলে প্রকাশিত ও যাচাইকৃত পেমেন্ট তথ্য এখানে দেখানো হয়।';history.replaceState(null,'','#module-'+n);window.scrollTo({top:0,behavior:'smooth'});closeMenus();return;}m.items.forEach((item,i)=>{const c=document.createElement('article');c.className='detailcard';const h=document.createElement('h3');h.textContent=item;c.appendChild(h);const p=document.createElement('p');p.textContent=moduleGuidance(m,item,i);c.appendChild(p);root.appendChild(c)});renderPublishedModuleRecords(n);$('detailPending').textContent='তথ্য প্রকাশের নীতি: প্রতিটি মডিউলের বিষয়ভিত্তিক নির্দেশনা দেওয়া হয়েছে। বাস্তব ব্যক্তি-পরিচয়, ফোন নম্বর, সময়সূচি, তারিখ, অর্থের পরিমাণ, কমিটির নাম, প্রকল্পের অগ্রগতি বা অন্য কোনো স্থানীয় তথ্য দায়িত্বশীল কর্তৃপক্ষের যাচাই ও অনুমোদন ছাড়া প্রকাশ করা হবে না।';history.replaceState(null,'','#module-'+n);window.scrollTo({top:0,behavior:'smooth'});closeMenus()}
-function closeMenus(){document.querySelectorAll('.navitem').forEach(x=>{x.classList.remove('open');const b=x.querySelector('.navbtn');if(b)b.setAttribute('aria-expanded','false')});document.querySelectorAll('.dropdown.nav-portal').forEach(x=>{x.style.display='none'})}
+function closeMenus(){document.querySelectorAll('.navitem').forEach(x=>{x.classList.remove('open');const b=x.querySelector('.navbtn');if(b)b.setAttribute('aria-expanded','false')});document.querySelectorAll('.dropdown.nav-portal').forEach(x=>x.remove())}
 function showHome(){$('detail').classList.add('hidden');$('home').classList.remove('hidden');history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'});closeMenus()}
 document.addEventListener('click',e=>{if(!e.target.closest('.navitem,.dropdown.nav-portal'))closeMenus()});window.addEventListener('resize',closeMenus);window.addEventListener('scroll',closeMenus,{passive:true});$('year').textContent=new Date().getFullYear();
 let prayerRenderVersion=0;
