@@ -109,7 +109,7 @@ function renderChecks(selected = []) {
   const institution = $("staffInstitution").value;
   const visibleModules = modules.filter(m => { const n = Number(m.key.slice(1)); return !(n >= 41 && n <= 50) && (n !== 61 || institution !== "foundation") && (n !== 85 || institution !== "foundation") && (n < 21 || n > 40 || institution === "both" || (institution === "mosque" && n <= 30) || (institution === "foundation" && n >= 31)); });
   const heading = $("staffModuleHeading");
-  if (heading) heading.textContent = `মডিউল নির্বাচন (${visibleModules.length}টি প্রযোজ্য · মোট ৮৫টি)`;
+  if (heading) heading.textContent = `মডিউল নির্বাচন (${visibleModules.length}টি প্রযোজ্য)`;
   const accountGroups = [
     {key:"dashboard",title:"১. ড্যাশবোর্ড",description:"সার্বিক আর্থিক অবস্থা ও দ্রুত প্রবেশ",keys:["m62"]},
     {key:"income",title:"২. আয়, দাতা ও মাসিক চাঁদা",description:"আয় এন্ট্রি, দাতা/অনুদান এবং চাঁদা আদায়",keys:["m63","m65","m85"]},
