@@ -96,11 +96,11 @@ assert 'id="latest-notice-content"' in html and 'id="latest-activity-content"' i
 assert "from('announcements')" in html and "eq('status','published')" in html
 assert 'YOUR-PROJECT' in (ROOT/'supabase-config.js').read_text(encoding='utf-8') or 'https://' in (ROOT/'supabase-config.js').read_text(encoding='utf-8')
 donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
-assert 'bankDatasetUrl' in donation_admin and 'cdn.jsdelivr.net/gh/mdhrshohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory source is missing'
-assert 'filter(x=>x.payable&&Array.isArray(x.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
+assert 'bankDatasetUrls' in donation_admin and 'cdn.jsdelivr.net/gh/MdHRShohel/bd-bank-routing' in donation_admin and 'raw.githubusercontent.com/MdHRShohel/bd-bank-routing' in donation_admin, 'Donation: Bangladesh bank and branch directory fallback sources are missing'
+assert 'filter(b=>b.payable===true&&Array.isArray(b.branches))' in donation_admin, 'Donation: non-payable institutions must not be selectable'
 assert 'donationProvider" required><option value="">ব্যাংক নির্বাচন করুন' in donation_admin, 'Donation: bank name must be selected from a dropdown'
 assert 'donationBranch"><option value="">প্রথমে ব্যাংক নির্বাচন করুন' in donation_admin and "$('donationBranch').required=!!m.bank" in donation_admin, 'Donation: branch must be selected from the chosen bank'
-assert 'accountKinds=' in donation_admin and 'Savings Account' in donation_admin and 'Fixed Deposit Receipt' in donation_admin, 'Donation: account types dropdown is incomplete'
+assert 'accountKinds=' in donation_admin and 'Savings Account' in donation_admin and 'স্থায়ী আমানত (FDR)' in donation_admin and 'Mudaraba Savings' in donation_admin, 'Donation: account types dropdown is incomplete'
 subprocess.run(['node','--check','--input-type=module'],input=donation_admin,text=True,capture_output=True,check=True)
 print('Static site checks passed: HTML IDs, inline JavaScript syntax, 30 homepage slots, and Supabase schema markers.')
 
@@ -652,11 +652,11 @@ assert "from('site_donation_payment_options')" in donation_page and "from('site_
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
 assert "donation-public.js?v=20261129-separate-payment-entries1" in html, 'Donation: public page cache must refresh'
-assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-separate-payment-entries1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
+assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-bank-selects-fix1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
 assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
 assert all(x in donation_admin for x in ("fillAccountKinds(row)","bankDatasetUrls","raw.githubusercontent.com/MdHRShohel/bd-bank-routing","b.branches","br.routing","branches.length.toLocaleString('bn-BD')")), 'Donation: bank form must always render all account kinds and load all branch records with a fallback data source'
 assert donation_admin.indexOf('fillAccountKinds(row)') < donation_admin.indexOf('await loadBankDirectory()'), 'Donation: account kinds must render independently before the remote bank dataset finishes loading'
-assert donation_admin.count('সঞ্চয়ী হিসাব (Savings Account)')===1 and 'মুদারাবা মেয়াদি আমানত (MTDR)' in donation_admin and 'বৈদেশিক মুদ্রা হিসাব (Foreign Currency Account)' in donation_admin, 'Donation: bank account type list must cover conventional, Islamic, savings, deposit and foreign-currency account types'
+assert donation_admin.count('সঞ্চয়ী হিসাব (Savings Account)')==1 and 'মুদারাবা মেয়াদি আমানত (MTDR)' in donation_admin and 'বৈদেশিক মুদ্রা হিসাব (Foreign Currency Account)' in donation_admin, 'Donation: bank account type list must cover conventional, Islamic, savings, deposit and foreign-currency account types'
 assert 'id="donationType"' not in donation_admin and 'একই মাধ্যমে প্রয়োজনমতো একাধিক' in donation_admin, 'Donation: one shared type selector must not replace the separate category entry workflow'
 assert "add constraint site_donation_payment_options_method_type_check" in donation_migration and "'rocket'" in donation_migration, 'Donation: Rocket must be a distinct supported payment type'
 assert "drop index if exists public.site_donation_single_public_qr_idx" in donation_migration, 'Donation: multiple published QR records must be allowed'
