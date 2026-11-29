@@ -264,7 +264,7 @@ assert 'data-payroll-slip' in enterprise_js, 'Accounts: printable salary slip ac
 assert 'range(offset,offset+499)' in enterprise_js, 'Accounts: cash/bank report pagination is missing'
 assert "allowed('m70')" in enterprise_js and "allowed('m66')" in enterprise_js and "allowed('m79')" in enterprise_js, 'Accounts: enterprise modules must honor dedicated payroll, bank/cash and audit grants'
 # The 61st mosque-member register must be valid but remain private.
-assert "m61" in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin users: module 61 is missing from permission assignment'
+assert "m61" in (ROOT/'admin-modules.js').read_text(encoding='utf-8') and "window.ADMIN_MODULES" in (ROOT/'admin-users.js').read_text(encoding='utf-8'), 'Admin users: all registered modules, including module 61, must be available for permission assignment'
 assert "6[01]" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database permissions must accept module 61'
 assert "target_key='m61'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Database module access must explicitly authorize mosque member register'
 assert "target_key='m51'" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Member module 51 must allow mosque/account read access with admin-only writes'
