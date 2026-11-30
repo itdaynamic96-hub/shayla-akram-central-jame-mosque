@@ -705,7 +705,7 @@ assert "const isAndroid=/Android/i.test(navigator.userAgent)" in payment_selecto
 # Payment brand marks: load the actual MFS artwork in every public/admin selector, not favicons.
 assert all(x in donation_page for x in ("import { PAYMENT_LOGOS }",'PAYMENT_LOGOS[type]','donation-method-logo','public-supabase-client.js?v=20261130-shared-client1')), 'Donation: use full bKash, Nagad and Rocket brand artwork and shared public client'
 assert all(x in payment_selector_js for x in ("import { PAYMENT_LOGOS }",'logo:PAYMENT_LOGOS.bkash','logo:PAYMENT_LOGOS.nagad','logo:PAYMENT_LOGOS.rocket','payment-brand-logo')), 'QR selector: full MFS logos must be rendered inside payment choice buttons and detail header'
-assert all(x in donation_admin for x in ("import { PAYMENT_LOGOS }",'const paymentLogos=PAYMENT_LOGOS','PAYMENT_LOGOS.bkash','PAYMENT_LOGOS.nagad','PAYMENT_LOGOS.rocket')), 'Donation Admin: full MFS logos must appear in payment category headers'
+assert all(x in donation_admin for x in ("import { PAYMENT_LOGOS }",'const paymentLogos=PAYMENT_LOGOS','paymentLogos[m.type]')), 'Donation Admin: full MFS logos must appear in payment category headers'
 assert 'payment-brand-logo' in payment_selector_html and 'payment-selector.js?v=20261130-official-assets3' in payment_selector_html, 'QR selector: logo presentation and cache refresh must be present'
 assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-donation-cleanup1' in html, 'Donation: logo presentation and cache refresh must be present'
 assert 'donation-admin.js?v=20261130-donation-cleanup1' in donation_modules and (ROOT/'payment-logos.js').is_file(), 'Donation Admin: logo asset module must exist and cache must be refreshed'
