@@ -609,6 +609,22 @@ input,select,textarea,.search{border:1px solid #dcd5c5;border-radius:11px;paddin
 #detailItems.donation-public-root .donation-payment-data-warning{margin:12px 0;padding:12px 14px;border:1px solid #e0b0a7;border-radius:12px;background:#fff0ed;color:#9a3429;font-size:13px;line-height:1.75;font-weight:700}
 @media(max-width:640px){#detailItems.donation-public-root .donation-universal-qr{grid-template-columns:1fr;text-align:center}#detailItems.donation-public-root .donation-universal-qr-copy{order:2}#detailItems.donation-public-root .donation-universal-qr-canvas{order:1}}
 </style>
+
+<style id="donation-logo-only-method-row-v1">
+/* Payment selector: brand artwork on a clean, uncoloured full-width row. */
+#detailItems.donation-public-root .donation-method-chooser{background:transparent!important;border:0!important;box-shadow:none!important;padding:clamp(10px,1.8vw,18px) 0!important}
+#detailItems.donation-public-root .donation-method-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:clamp(8px,2vw,22px)!important;width:100%;margin-top:16px!important;align-items:stretch}
+#detailItems.donation-public-root .donation-method-tile{display:flex!important;min-width:0;min-height:100px!important;flex-direction:column;align-items:center;justify-content:center;gap:7px!important;padding:8px 4px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#173f2d!important;box-shadow:none!important;transform:none!important;transition:opacity .16s ease,outline-color .16s ease!important}
+#detailItems.donation-public-root .donation-method-tile:hover{background:transparent!important;box-shadow:none!important;opacity:.82;transform:none!important}
+#detailItems.donation-public-root .donation-method-tile.is-active{outline:1px solid #b9b5aa!important;outline-offset:1px!important;border-color:transparent!important;background:transparent!important;color:#173f2d!important;box-shadow:none!important}
+#detailItems.donation-public-root .donation-method-tile.is-active:after{top:3px;right:3px;width:17px;height:17px;background:transparent!important;color:#315b40!important;border:0!important}
+#detailItems.donation-public-root .donation-method-logo{display:block;width:min(100%,108px)!important;height:64px!important;max-width:108px;object-fit:contain!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;mix-blend-mode:multiply}
+#detailItems.donation-public-root .donation-method-icon{display:grid;place-items:center;width:64px!important;height:64px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#52675a!important;font-size:34px!important}
+#detailItems.donation-public-root .donation-method-tile strong{display:block;color:#244633!important;font-size:14px!important;font-weight:750!important;line-height:1.25}
+#detailItems.donation-public-root .donation-method-tile small{display:block;color:#718075!important;font-size:10px!important;line-height:1.25;opacity:1!important}
+@media(max-width:760px){#detailItems.donation-public-root .donation-method-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}#detailItems.donation-public-root .donation-method-tile{min-height:82px!important;padding:5px 1px!important}#detailItems.donation-public-root .donation-method-logo{height:48px!important;width:100%!important}#detailItems.donation-public-root .donation-method-icon{width:48px!important;height:48px!important;font-size:27px!important}#detailItems.donation-public-root .donation-method-tile strong{font-size:11px!important}#detailItems.donation-public-root .donation-method-tile small{font-size:9px!important}}
+@media(max-width:360px){#detailItems.donation-public-root .donation-method-grid{gap:0!important}#detailItems.donation-public-root .donation-method-tile strong{font-size:10px!important}}
+</style>
 </head><body>
 <header class="top"><div class="brand"><div class="mark">☪</div><div><strong data-home-text="header_title">শায়লা আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small data-home-text="header_subtitle">শায়লা আকরাম কেন্দ্রীয় ফাউন্ডেশন</small></div></div><span class="lang" aria-label="বাংলা প্রধান সংস্করণ" data-home-text="header_language">বাংলা ওয়েবসাইট</span></header>
 <div class="navwrap"><nav class="nav" id="nav" aria-label="প্রধান মেনু"></nav></div>
