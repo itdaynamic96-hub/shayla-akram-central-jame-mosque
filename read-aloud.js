@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const selectors = ['.article-card','.published-content','.content-slot.article-card','.video-card','.content-slot.video-card','.quran-ayah','.hadith-card','.knowledge-card','.tafsir-card','.asbab-card','.detailcard','.noticebox'].join(',');
-  const excluded = ['button','input','textarea','select','script','style','iframe','video','audio','.read-aloud','.nexora-read-aloud','.nexora-share','.temporary','[aria-hidden="true"]'].join(',');
+  const excluded = ['button','input','textarea','select','script','style','iframe','video','audio','.read-aloud','.nexora-share','.temporary','[aria-hidden="true"]'].join(',');
   let active=null,currentButtons=null,observer=null,enginePromise=null;
   const statusText=(message,target)=>{const el=target||document.getElementById('readAloudStatus');if(el)el.textContent=message;};
   const readableText=root=>{
@@ -236,34 +236,11 @@
     card.appendChild(root);
   };
 
+  // Audio playback controls were intentionally removed at the site owner's request.
+  // Keep the existing share feature on supported content cards.
   const addCardReader = card => {
-    if (!(card instanceof Element) || card.dataset.nexoraTtsReady==='1' || card.closest('#adminWorkspace')) return;
-    const text=readableText(card);
-    if (text.length<25) return;
-    card.dataset.nexoraTtsReady='1';
+    if (!(card instanceof Element) || card.closest('#adminWorkspace')) return;
     addShareControl(card);
-    const box=document.createElement('div');
-    box.className='nexora-read-aloud';
-    box.setAttribute('aria-label','এই লেখাটি পড়ে শোনানোর নিয়ন্ত্রণ');
-    const play=document.createElement('button');
-    play.type='button'; play.textContent='🔊 আরবি ও বাংলায় শুনুন';
-    const pauseButton=document.createElement('button');
-    pauseButton.type='button'; pauseButton.textContent='বিরতি'; pauseButton.disabled=true;
-    const resumeButton=document.createElement('button');
-    resumeButton.type='button'; resumeButton.textContent='আবার চালু'; resumeButton.disabled=true;
-    const stopButton=document.createElement('button');
-    stopButton.type='button'; stopButton.textContent='বন্ধ'; stopButton.disabled=true;
-    const status=document.createElement('span');
-    status.className='nexora-tts-status';
-    status.setAttribute('aria-live','polite');
-    status.textContent='শুনতে বোতাম চাপুন। ডিভাইসে বাংলা ও আরবি ভয়েস থাকতে হবে।';
-    box.append(play,pauseButton,resumeButton,stopButton,status);
-    card.appendChild(box);
-    const buttons={play,pause:pauseButton,resume:resumeButton,stop:stopButton};
-    play.addEventListener('click',()=>start(readableText(card),buttons,status));
-    pauseButton.addEventListener('click',()=>pause(buttons));
-    resumeButton.addEventListener('click',()=>resume(buttons));
-    stopButton.addEventListener('click',()=>{if(active?.buttons===buttons)stop();});
   };
 
   const scanCards = (root=document) => {
