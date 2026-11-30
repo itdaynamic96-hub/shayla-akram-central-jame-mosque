@@ -677,6 +677,11 @@ assert all(x in donation_admin for x in ('donationPageBuilderForm','collectPageC
 assert all(x in donation_builder_migration for x in ('enable row level security','donation_submissions_public_insert','donation_submissions_admin_read','donation_submissions_admin_update','guard_donation_submission_review','grant insert on public.donation_submissions to anon,authenticated')), 'Donation: donor submissions must be private, review-gated and protected by RLS and explicit Data API grants'
 assert 'content_config jsonb not null default' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8') and 'create table if not exists public.donation_submissions' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8'), 'Donation: baseline schema must include page builder and submission workflow'
 assert 'donation-admin.js?v=20261130-page-builder1' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Donation: Admin Panel must load the current page builder bundle'
+donation_labels_migration=(ROOT/'supabase/migrations/20261130203000_donation_builder_labels_and_transparency.sql').read_text(encoding='utf-8')
+assert all(x in donation_page for x in ('submission_transaction_label','payment_recipient_label','faq_kicker','transparency_note')), 'Donation: all donor form, payment and transparency labels must be database-driven'
+assert all(x in donation_admin for x in ('submission_transaction_label','payment_recipient_label','faq_kicker','transparency_note')), 'Donation: Admin Panel must expose every donor form and payment detail label'
+assert 'transparency' in donation_labels_migration and 'method_bkash_label' in donation_labels_migration, 'Donation: existing page settings must be upgraded with the transparency section and editable method labels'
+
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
