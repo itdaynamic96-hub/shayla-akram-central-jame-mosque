@@ -1,3 +1,4 @@
+const PAYMENT_LOGOS={bkash:'https://www.google.com/s2/favicons?domain=bkash.com&sz=128',nagad:'https://www.google.com/s2/favicons?domain=nagad.com.bd&sz=128',rocket:'https://www.google.com/s2/favicons?domain=dutchbanglabank.com&sz=128'};
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node};
 const DEFAULT_CONTENT={
  hero_kicker:'আপনার সহযোগিতা · আমাদের সম্মিলিত অঙ্গীকার',hero_title:'আপনার অনুদানে সমৃদ্ধ হোক আমাদের মসজিদ',hero_button:'এখনই অনুদান দিন ↓',
@@ -72,7 +73,7 @@ function appendPayment(root,content,rows,options={}){
  panels.forEach(({type,label,sub,icon,panel})=>{
   const button=make('button','donation-method-tile donation-method-'+type);
   button.type='button';button.id='donation-tab-'+type;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-selected','false');button.tabIndex=-1;
-  button.append(make('span','donation-method-icon',icon),make('strong','',label),make('small','',sub));
+  const logoUrl=PAYMENT_LOGOS[type];if(logoUrl){const image=make('img','donation-method-logo');image.src=logoUrl;image.alt=label+' লোগো';image.loading='lazy';image.referrerPolicy='no-referrer';button.append(image)}else button.append(make('span','donation-method-icon',icon));button.append(make('strong','',label),make('small','',sub));
   button.addEventListener('click',()=>{activate(type);panel.scrollIntoView({behavior:'smooth',block:'nearest'})});
   button.addEventListener('keydown',event=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
