@@ -698,3 +698,5 @@ assert "new URL('pay.html', window.location.href)" in donation_page, 'Donation Q
 assert all(x in payment_selector_html for x in ('আপনার পছন্দের পেমেন্ট মাধ্যম','বিকাশ','নগদ','রকেট','ব্যাংক','payment-selector.js')), 'QR payment selector: standalone page must present the four Bengali payment choices'
 assert all(x in payment_selector_js for x in ("site_donation_payment_options","eq('is_active',true)","eq('is_public',true)","com.bKash.customerapp","com.konasl.nagad","com.dbbl.mbs.apps.main")), 'QR payment selector: only active public records are shown and Android app launch targets are defined'
 assert all(x in payment_selector_js for x in ('holder_name','phone_number','account_number','bank_branch','copy','intent://')), 'QR payment selector: published mosque details, copy actions and mobile app launch are supported'
+
+assert "if(/Android/i.test(navigator.userAgent))" in payment_selector_js and 'iPhone-এ অ্যাপটি নিজে খুলে' in payment_selector_js, 'QR payment selector: Android app launch must be attempted only on Android and iOS must show an honest manual fallback'
