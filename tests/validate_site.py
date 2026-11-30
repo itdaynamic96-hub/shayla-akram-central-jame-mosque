@@ -704,7 +704,7 @@ assert "const isAndroid=/Android/i.test(navigator.userAgent)" in payment_selecto
 
 # Payment brand marks: load the actual MFS artwork in every public/admin selector, not favicons.
 assert all(x in donation_page for x in ("import { PAYMENT_LOGOS }",'PAYMENT_LOGOS[type]','donation-method-logo','public-supabase-client.js?v=20261130-shared-client1')), 'Donation: use full bKash, Nagad and Rocket brand artwork and shared public client'
-assert "'bank':" not in payment_logos_js or "bank:" in payment_logos_js, 'Donation: bank logo asset must be included in the shared payment logo map'
+assert "bank:" in (ROOT/'payment-logos.js').read_text(encoding='utf-8'), 'Donation: bank logo asset must be included in the shared payment logo map'
 assert 'donation-logo-only-method-row-v1' in html and 'background:transparent!important' in html and 'grid-template-columns:repeat(5,minmax(0,1fr))!important' in html, 'Donation: payment methods must display as an uncoloured full-width logo row'
 assert all(x in payment_selector_js for x in ("import { PAYMENT_LOGOS }",'logo:PAYMENT_LOGOS.bkash','logo:PAYMENT_LOGOS.nagad','logo:PAYMENT_LOGOS.rocket','payment-brand-logo')), 'QR selector: full MFS logos must be rendered inside payment choice buttons and detail header'
 assert all(x in donation_admin for x in ("import { PAYMENT_LOGOS }",'const paymentLogos=PAYMENT_LOGOS','paymentLogos[m.type]')), 'Donation Admin: full MFS logos must appear in payment category headers'
