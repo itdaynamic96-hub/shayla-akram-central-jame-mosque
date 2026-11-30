@@ -648,7 +648,7 @@ assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in do
 assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
 
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
-assert 'donation-floating-cta' in html and 'donation-public.js?v=20261130-official-assets3' in html, 'Donation: premium responsive public experience styles and cache version must be present'
+assert 'donation-floating-cta' in html and 'donation-public.js?v=20261130-donation-cleanup1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
 assert '#detailItems.donation-public-root{display:block!important' in html, 'Donation: public module root must override the generic two-column detail grid'
 assert 'donation-copy-amount' in donation_page and 'copyValue(String(chosen)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
 donation_builder_migration=(ROOT/'supabase/migrations/20261130200000_donation_page_builder_and_submissions.sql').read_text(encoding='utf-8')
@@ -708,7 +708,7 @@ assert all(x in payment_selector_js for x in ("import { PAYMENT_LOGOS }",'logo:P
 assert all(x in donation_admin for x in ("import { PAYMENT_LOGOS }",'const paymentLogos=PAYMENT_LOGOS','PAYMENT_LOGOS.bkash','PAYMENT_LOGOS.nagad','PAYMENT_LOGOS.rocket')), 'Donation Admin: full MFS logos must appear in payment category headers'
 assert 'payment-brand-logo' in payment_selector_html and 'payment-selector.js?v=20261130-official-assets3' in payment_selector_html, 'QR selector: logo presentation and cache refresh must be present'
 assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-official-assets3' in html, 'Donation: logo presentation and cache refresh must be present'
-assert 'donation-admin.js?v=20261130-official-assets3' in donation_modules and (ROOT/'payment-logos.js').is_file(), 'Donation Admin: logo asset module must exist and cache must be refreshed'
+assert 'donation-admin.js?v=20261130-donation-cleanup1' in donation_modules and (ROOT/'payment-logos.js').is_file(), 'Donation Admin: logo asset module must exist and cache must be refreshed'
 logos_module=(ROOT/'payment-logos.js').read_text(encoding='utf-8')
 assert all(x in logos_module for x in ('data:image/png;base64,','bkash:','nagad:','rocket:')), 'Payment logos: locally bundled bKash, Nagad and Rocket image assets must be present'
 
