@@ -711,3 +711,14 @@ assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-officia
 assert 'donation-admin.js?v=20261130-official-assets3' in donation_modules and (ROOT/'payment-logos.js').is_file(), 'Donation Admin: logo asset module must exist and cache must be refreshed'
 logos_module=(ROOT/'payment-logos.js').read_text(encoding='utf-8')
 assert all(x in logos_module for x in ('data:image/png;base64,','bkash:','nagad:','rocket:')), 'Payment logos: locally bundled bKash, Nagad and Rocket image assets must be present'
+
+# Donation page cleanup: no donation-purpose categories, hero category tags or FAQ.
+donation_public=(ROOT/'donation-public.js').read_text(encoding='utf-8')
+donation_admin=(ROOT/'donation-admin.js').read_text(encoding='utf-8')
+assert "const chips=make('div','donation-page-chips')" not in donation_public and 'hero_chips' not in donation_public, 'Donation: category tags must not appear in the public hero'
+assert 'appendPurpose' not in donation_public and 'donation-purpose-block' not in donation_public, 'Donation: category/purpose section must be removed'
+assert 'donationSubmissionFund' not in donation_public and "fund_category:fundValue" in donation_public and "const fundValue='সাধারণ অনুদান'" in donation_public, 'Donation: submission must use a fixed general-donation label without a category selector'
+assert 'hero_chips' not in donation_admin and "['hero_chips'" not in donation_admin, 'Donation Admin: hero category tag editor must be removed'
+assert 'faq:true' not in donation_admin and '<th>খাত</th>' not in donation_admin, 'Donation Admin: FAQ and donation-category controls must be absent'
+assert 'donation-public.js?v=20261130-donation-cleanup1' in html, 'Donation: public cache key must refresh after category removal'
+assert 'donation-admin.js?v=20261130-donation-cleanup1' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Donation Admin: editor cache key must refresh after category removal'
