@@ -701,10 +701,11 @@ assert all(x in payment_selector_js for x in ("site_donation_payment_options","e
 assert all(x in payment_selector_js for x in ('holder_name','phone_number','account_number','bank_branch','copy','intent://')), 'QR payment selector: published mosque details, copy actions and mobile app launch are supported'
 
 assert "const isAndroid=/Android/i.test(navigator.userAgent)" in payment_selector_js and 'iPhone-এ অ্যাপটি নিজে খুলে' in payment_selector_js, 'QR payment selector: Android app launch must be attempted only on Android and iOS must show an honest manual fallback'
-# Payment brand marks: use recognizable provider favicons consistently across public, QR and admin surfaces.
-assert all(x in donation_page for x in ('PAYMENT_LOGOS','bkash.com','nagad.com.bd','dutchbanglabank.com','donation-method-logo')), 'Donation: payment method tiles must display provider brand marks'
-assert all(x in payment_selector_js for x in ('logo:', 'payment-brand-logo', 'bkash.com','nagad.com.bd','dutchbanglabank.com')), 'QR selector: provider logos must be displayed with accessible alt text'
-assert all(x in donation_admin for x in ('paymentLogos','donation-admin-category','bkash.com','nagad.com.bd','dutchbanglabank.com')), 'Donation Admin: payment category headers must display provider brand marks'
-assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-qr-logos1' in html, 'Donation: logo presentation and cache refresh must be present'
-assert 'payment-brand-logo' in payment_selector_html and 'payment-selector.js?v=20261130-qr-logos1' in payment_selector_html, 'QR selector: logo presentation and cache refresh must be present'
 
+# Payment brand marks: load the actual MFS artwork in every public/admin selector, not favicons.
+assert all(x in donation_page for x in ('PAYMENT_LOGOS','mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png','nagad.png','rocket.png','donation-method-logo')), 'Donation: use full bKash, Nagad and Rocket brand artwork'
+assert all(x in payment_selector_js for x in ('logo:','mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png','nagad.png','rocket.png','payment-brand-logo')), 'QR selector: full MFS logos must be rendered inside payment choice buttons and detail header'
+assert all(x in donation_admin for x in ('paymentLogos','mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png','nagad.png','rocket.png')), 'Donation Admin: full MFS logos must appear in payment category headers'
+assert 'payment-brand-logo' in payment_selector_html and 'payment-selector.js?v=20261130-official-assets2' in payment_selector_html, 'QR selector: logo presentation and cache refresh must be present'
+assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-official-assets2' in html, 'Donation: logo presentation and cache refresh must be present'
+assert 'donation-admin.js?v=20261130-official-assets2' in donation_modules, 'Donation Admin: logo asset cache must be refreshed'
