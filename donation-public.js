@@ -1,4 +1,4 @@
-const PAYMENT_LOGOS={bkash:'https://www.google.com/s2/favicons?domain=bkash.com&sz=128',nagad:'https://www.google.com/s2/favicons?domain=nagad.com.bd&sz=128',rocket:'https://www.google.com/s2/favicons?domain=dutchbanglabank.com&sz=128'};
+const PAYMENT_LOGOS={bkash:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png',nagad:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/nagad.png',rocket:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/rocket.png'};
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node};
 const DEFAULT_CONTENT={
  hero_kicker:'আপনার সহযোগিতা · আমাদের সম্মিলিত অঙ্গীকার',hero_title:'আপনার অনুদানে সমৃদ্ধ হোক আমাদের মসজিদ',hero_button:'এখনই অনুদান দিন ↓',
@@ -35,7 +35,7 @@ function appendPayment(root,content,rows,options={}){
  const intro=make('section','donation-payment-intro');intro.id='donation-payment-methods';
  intro.append(make('span','donation-payment-kicker',content.payment_kicker),make('h2','',content.payment_title),make('p','',content.payment_description));wrapper.append(intro);
  const byType={bkash:rows.filter(x=>x.method_type==='bkash'),nagad:rows.filter(x=>x.method_type==='nagad'),rocket:rows.filter(x=>x.method_type==='rocket'),bank:rows.filter(x=>x.method_type==='bank'),qr:rows.filter(x=>x.method_type==='qr'&&x.qr_image_url)};
- const meta=[['bkash',content.method_bkash_label,content.method_bkash_subtitle,'ব',content.bkash_description],['nagad',content.method_nagad_label,content.method_nagad_subtitle,'ন',content.nagad_description],['rocket',content.method_rocket_label,content.method_rocket_subtitle,'র',content.rocket_description],['bank',content.method_bank_label,content.method_bank_subtitle,'৳',content.bank_description],['qr',content.method_qr_label,content.method_qr_subtitle,'▦',content.qr_description]];
+ const meta=[['bkash',content.method_bkash_label,content.method_bkash_subtitle,'ব',content.bkash_description],['nagad',content.method_nagad_label,content.method_nagad_subtitle,'ন',content.nagad_description],['rocket',content.method_rocket_label,content.method_rocket_subtitle,'র',content.rocket_description],['bank',content.method_bank_label,content.method_bank_subtitle,'🏦',content.bank_description],['qr',content.method_qr_label,content.method_qr_subtitle,'▦',content.qr_description]];
  const panels=[];
  for(const [type,label,sub,icon,description] of meta){
   const items=byType[type];if(!items.length)continue;
@@ -73,7 +73,7 @@ function appendPayment(root,content,rows,options={}){
  panels.forEach(({type,label,sub,icon,panel})=>{
   const button=make('button','donation-method-tile donation-method-'+type);
   button.type='button';button.id='donation-tab-'+type;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-selected','false');button.tabIndex=-1;
-  const logoUrl=PAYMENT_LOGOS[type];if(logoUrl){const image=make('img','donation-method-logo');image.src=logoUrl;image.alt=label+' লোগো';image.loading='lazy';image.referrerPolicy='no-referrer';button.append(image)}else button.append(make('span','donation-method-icon',icon));button.append(make('strong','',label),make('small','',sub));
+  const logoUrl=PAYMENT_LOGOS[type];if(logoUrl){const image=make('img','donation-method-logo');image.src=logoUrl;image.alt=label+' লোগো';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>image.replaceWith(make('span','donation-method-icon',icon));button.append(image)}else button.append(make('span','donation-method-icon',icon));button.append(make('strong','',label),make('small','',sub));
   button.addEventListener('click',()=>{activate(type);panel.scrollIntoView({behavior:'smooth',block:'nearest'})});
   button.addEventListener('keydown',event=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
