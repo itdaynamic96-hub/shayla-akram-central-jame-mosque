@@ -690,3 +690,11 @@ assert "sections:{purpose:false" in donation_page and "section_order:['verse'" i
 assert "const sections={verse:" in donation_page and "fund_category:fundValue" in donation_page and "fundWrap" not in donation_page, 'Donation: public page must remove purpose cards and donor fund selector, using a general donation category'
 assert "['purpose_title'" not in donation_admin and "['purpose_cards'" not in donation_admin and "sectionLabels={purpose:" not in donation_admin, 'Donation: admin page editor must remove potential purpose section controls'
 assert 'রকেট নম্বর ১১ অথবা ১২ সংখ্যার' in donation_admin, 'Donation: supplied 11-digit mobile number may be configured for Rocket without rejecting it'
+
+# QR payment entry: the QR must point to a dedicated selector page, not the full donation module.
+payment_selector_html=(ROOT/'pay.html').read_text(encoding='utf-8')
+payment_selector_js=(ROOT/'payment-selector.js').read_text(encoding='utf-8')
+assert "new URL('pay.html', window.location.href)" in donation_page, 'Donation QR: generated QR must open the dedicated payment selector page'
+assert all(x in payment_selector_html for x in ('আপনার পছন্দের পেমেন্ট মাধ্যম','বিকাশ','নগদ','রকেট','ব্যাংক','payment-selector.js')), 'QR payment selector: standalone page must present the four Bengali payment choices'
+assert all(x in payment_selector_js for x in ("site_donation_payment_options","eq('is_active',true)","eq('is_public',true)","com.bKash.customerapp","com.konasl.nagad","com.dbbl.mbs.apps.main")), 'QR payment selector: only active public records are shown and Android app launch targets are defined'
+assert all(x in payment_selector_js for x in ('holder_name','phone_number','account_number','bank_branch','copy','intent://')), 'QR payment selector: published mosque details, copy actions and mobile app launch are supported'
