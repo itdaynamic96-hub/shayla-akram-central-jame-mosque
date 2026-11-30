@@ -75,7 +75,7 @@ export async function renderDonationAdmin({workspace,user,supabase}){
    else next[key]=value.trim();
   }
   for(const key of ['theme_primary','theme_accent','theme_background'])if(!/^#[0-9a-f]{6}$/i.test(next[key]))throw new Error('রঙের মান অবশ্যই বৈধ HEX রং হতে হবে।');
-  if(next.hero_image_url&& !/^https:\\/\\//i.test(next.hero_image_url))throw new Error('হিরো ছবির URL অবশ্যই HTTPS হতে হবে।');
+  if(next.hero_image_url){let imageUrl;try{imageUrl=new URL(next.hero_image_url)}catch{}if(!imageUrl||imageUrl.protocol!=='https:')throw new Error('হিরো ছবির URL অবশ্যই HTTPS হতে হবে।')}
   const allowed=['purpose','verse','giving','payment','submission','notice','report','transparency','faq','thanks'];
   next.section_order=(next.section_order||[]).filter(x=>allowed.includes(x));
   for(const key of Object.keys(sectionLabels))next.sections[key]=$('section_'+key).checked;
