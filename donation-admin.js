@@ -1,7 +1,8 @@
+import { PAYMENT_LOGOS } from './payment-logos.js?v=20261130-official-assets3';
 // Bank and branch selectors updated 2026-11-29
 const escape=(value)=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const paymentLogos={bkash:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png',nagad:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/nagad.png',rocket:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/rocket.png'};
+const paymentLogos=PAYMENT_LOGOS;
 const methods=[
  {type:'bkash',label:'বিকাশ',desc:'বিকাশ নম্বর আলাদাভাবে যোগ করুন',provider:'বিকাশ',phone:true},
  {type:'rocket',label:'রকেট',desc:'রকেট নম্বর আলাদাভাবে যোগ করুন',provider:'রকেট',phone:true},
