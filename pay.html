@@ -26,13 +26,13 @@
     .method{display:flex;min-height:112px;align-items:center;gap:12px;padding:14px;border:1px solid #dfd3b5;border-radius:17px;background:linear-gradient(145deg,#fff,#f7f2e6);color:var(--ink);text-align:left;cursor:pointer;transition:.18s}
     .method:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 20px #173f2d12}
     .method[aria-pressed=true]{border:2px solid var(--gold);background:linear-gradient(145deg,#eaf2eb,#fff8e7);box-shadow:0 8px 22px #173f2d14}
-    .symbol{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;color:#fff;font-size:21px;font-weight:800}
+    .payment-brand-logo{display:block;width:100%;height:100%;max-width:38px;max-height:38px;object-fit:contain;border-radius:8px;background:#fff}.symbol{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;color:#fff;font-size:21px;font-weight:800}
     .bkash .symbol{background:linear-gradient(145deg,#8e1748,#d42c76)}.nagad .symbol{background:linear-gradient(145deg,#b64c0b,#ed8a24)}.rocket .symbol{background:linear-gradient(145deg,#51236f,#9150b6)}.bank .symbol{background:linear-gradient(145deg,#14543b,#27845d)}
     .method strong{display:block;font-size:16px;color:var(--green)}.method small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
     .method .chevron{margin-left:auto;color:#a78a4c;font-size:20px}
     .details[hidden]{display:none}
     .details-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #e9e0ca}
-    .details-head .symbol{width:42px;height:42px;flex-basis:42px}
+    .details-head .symbol{width:42px;height:42px;flex-basis:42px}.details-head .payment-brand-logo{max-width:36px;max-height:36px}
     .details-head h2{margin:0}.details-head small{color:var(--muted);font-size:12px}
     .entry{margin-top:14px;padding:16px;border:1px solid #e4d8bb;border-radius:16px;background:linear-gradient(145deg,#fff,#faf7ee)}
     .entry h3{margin:0 0 12px;color:var(--green);font-size:16px}
@@ -58,6 +58,6 @@
     <footer class="footer">পেমেন্টের আগে প্রাপকের নাম ও নম্বর মিলিয়ে নিন। PIN বা OTP কাউকে জানাবেন না।<br><a href="index.html#module-13">মূল ওয়েবসাইটের দান পেজে ফিরে যান</a></footer>
   </main>
   <script src="supabase-config.js"></script>
-  <script type="module" src="payment-selector.js?v=20261130-qr-selector1"></script>
+  <script type="module" src="payment-selector.js?v=20261130-qr-logos1"></script>
 </body>
 </html>
