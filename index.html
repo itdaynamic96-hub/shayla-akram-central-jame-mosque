@@ -869,8 +869,7 @@ renderNav();
  const safeHttp=value=>{try{const u=new URL(value);return u.protocol==='https:'?u:null}catch(_){return null}};
  const youtubeId=value=>{const u=safeHttp(value);if(!u)return null;const host=u.hostname.toLowerCase();if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host))return null;if(host.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||null;const watch=u.searchParams.get('v');if(watch)return watch;const parts=u.pathname.split('/').filter(Boolean);if(['embed','shorts'].includes(parts[0])&&parts[1])return parts[1];return null};
  try{
-  const{createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
-  const client=createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const{supabase:client}=await import('./public-supabase-client.js?v=20261130-shared-client1');
   try{
    const{data:displaySettings,error:displaySettingsError}=await client.from('site_display_settings').select('menu_font_size').eq('id','default').maybeSingle();
    if(!displaySettingsError&&displaySettings){const fontSize=Number(displaySettings.menu_font_size);if(Number.isFinite(fontSize)&&fontSize>=10&&fontSize<=20)document.documentElement.style.setProperty('--main-menu-font-size',fontSize+'px')}
