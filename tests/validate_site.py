@@ -633,7 +633,7 @@ assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}'
 assert "from('site_donation_payment_options')" in donation_page and "from('site_donation_settings')" in donation_page, 'Donation: public page must use website-owned donation tables'
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
-assert "donation-public.js?v=20261130-royal-premium-tabs5" in html, 'Donation: public page cache must refresh'
+assert "donation-public.js?v=20261130-qr-selector1" in html, 'Donation: public page cache must refresh'
 assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261130-page-builder2" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
 assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
 assert all(x in donation_admin for x in ("fillAccountKinds(row)","bankDatasetUrls","raw.githubusercontent.com/MdHRShohel/bd-bank-routing","b.branches","br.routing","branches.length.toLocaleString('bn-BD')")), 'Donation: bank form must always render all account kinds and load all branch records with a fallback data source'
@@ -648,7 +648,7 @@ assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in do
 assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
 
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
-assert 'donation-floating-cta' in html and 'donation-public.js?v=20261130-royal-premium-tabs5' in html, 'Donation: premium responsive public experience styles and cache version must be present'
+assert 'donation-floating-cta' in html and 'donation-public.js?v=20261130-qr-selector1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
 assert '#detailItems.donation-public-root{display:block!important' in html, 'Donation: public module root must override the generic two-column detail grid'
 assert 'donation-copy-amount' in donation_page and 'copyValue(String(chosen)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
 donation_builder_migration=(ROOT/'supabase/migrations/20261130200000_donation_page_builder_and_submissions.sql').read_text(encoding='utf-8')
