@@ -669,7 +669,7 @@ assert 'appendFaq' not in donation_page and 'faq_title' not in donation_page and
 assert "['faq_title'" not in donation_admin and "faq:'সাধারণ জিজ্ঞাসা'" not in donation_admin, 'Donation: FAQ must be removed from the page editor'
 assert all(x in donation_page for x in ('donation-universal-qr','qrcode@1.5.4','donationEntryUrl','focusPayment')), 'Donation: universal QR must open the donation page and display payment method choices'
 assert 'initialModuleMatch=location.hash.match(/^#module-' in html and 'focusPayment:donationQrEntry' in html, 'Donation: QR deep link must open module 13 on first page load and focus payment choices'
-assert 'এই পেমেন্ট নম্বরটি সঠিক ফরম্যাটে নেই' in donation_page and 'সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর' in donation_admin and 'রকেট অ্যাকাউন্ট নম্বর ১২ সংখ্যার' in donation_admin, 'Donation: invalid mobile payment numbers must be blocked and flagged'
+assert 'এই পেমেন্ট নম্বরটি সঠিক ফরম্যাটে নেই' in donation_page and 'সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর' in donation_admin and 'রকেট নম্বর ১১ অথবা ১২ সংখ্যার' in donation_admin, 'Donation: invalid mobile payment numbers must be blocked and flagged'
 assert 'donation-method-panel[hidden]{display:none!important}' in html and 'donation-method-tile.is-active' in html and 'donation-royal-premium-payment-v2' in html, 'Donation: Royal Islamic premium selector styles and cache version must be present'
 donation_form_labels_migration=(ROOT/'supabase/migrations/20261130210000_donation_form_and_payment_labels.sql').read_text(encoding='utf-8')
 assert all(x in donation_form_labels_migration for x in ('submission_transaction_label','payment_recipient_label','section_order')), 'Donation: existing settings must seed all editable donor form labels and the intended section order'
