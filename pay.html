@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#103d2d">
+  <meta name="description" content="শায়লা-আকরাম কেন্দ্রীয় জামে মসজিদে অনুদান প্রদানের জন্য পেমেন্ট মাধ্যম নির্বাচন করুন।">
+  <title>পেমেন্ট মাধ্যম নির্বাচন | শায়লা-আকরাম কেন্দ্রীয় জামে মসজিদ</title>
+  <style>
+    :root{color-scheme:light;--green:#103d2d;--green2:#1d6247;--gold:#c8a75d;--ivory:#f6f2e7;--ink:#203b2e;--muted:#6d7a70}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 4%,#e7d7ad66,transparent 28%),radial-gradient(circle at 94% 18%,#1d62471a,transparent 30%),linear-gradient(145deg,#f8f6ee,#eee9da);font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif;color:var(--ink);padding:22px 14px 36px}
+    .page{width:min(760px,100%);margin:0 auto}
+    .brand{display:flex;align-items:center;gap:12px;margin:0 auto 18px;padding:12px 16px;border:1px solid #d6c69d;border-radius:18px;background:#fffdf6cc;box-shadow:0 8px 24px #173f2d0c}
+    .brand-mark{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:15px;background:linear-gradient(145deg,var(--green),var(--green2));color:#f5dfa4;font-size:23px}
+    .brand strong{display:block;color:var(--green);font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,36px);border:1px solid #c7a85f;border-radius:25px;background:linear-gradient(125deg,#0d392a,#1b6045);color:#fff8e6;box-shadow:0 18px 42px #143c2a26}
+    .hero:after{content:"";position:absolute;width:220px;height:220px;right:-95px;top:-105px;border:1px solid #e8d39b55;border-radius:50%;box-shadow:0 0 0 18px #e8d39b10,0 0 0 38px #e8d39b0a;pointer-events:none}
+    .eyebrow{display:inline-block;color:#efd99e;font-size:12px;font-weight:700;letter-spacing:.04em}
+    h1{font-size:clamp(23px,5vw,32px);line-height:1.35;margin:8px 0;color:#fff9e9}
+    .hero p{margin:0;color:#f2ead5;font-size:14px;line-height:1.8}
+    .chooser,.details{margin-top:18px;padding:clamp(17px,4vw,25px);border:1px solid #d7c79f;border-radius:22px;background:#fffdf8e8;box-shadow:0 12px 30px #173f2d0c}
+    h2{margin:0 0 6px;color:var(--green);font-size:21px}
+    .intro{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.7}
+    .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .method{display:flex;min-height:112px;align-items:center;gap:12px;padding:14px;border:1px solid #dfd3b5;border-radius:17px;background:linear-gradient(145deg,#fff,#f7f2e6);color:var(--ink);text-align:left;cursor:pointer;transition:.18s}
+    .method:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 20px #173f2d12}
+    .method[aria-pressed=true]{border:2px solid var(--gold);background:linear-gradient(145deg,#eaf2eb,#fff8e7);box-shadow:0 8px 22px #173f2d14}
+    .symbol{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;color:#fff;font-size:21px;font-weight:800}
+    .bkash .symbol{background:linear-gradient(145deg,#8e1748,#d42c76)}.nagad .symbol{background:linear-gradient(145deg,#b64c0b,#ed8a24)}.rocket .symbol{background:linear-gradient(145deg,#51236f,#9150b6)}.bank .symbol{background:linear-gradient(145deg,#14543b,#27845d)}
+    .method strong{display:block;font-size:16px;color:var(--green)}.method small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+    .method .chevron{margin-left:auto;color:#a78a4c;font-size:20px}
+    .details[hidden]{display:none}
+    .details-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #e9e0ca}
+    .details-head .symbol{width:42px;height:42px;flex-basis:42px}
+    .details-head h2{margin:0}.details-head small{color:var(--muted);font-size:12px}
+    .entry{margin-top:14px;padding:16px;border:1px solid #e4d8bb;border-radius:16px;background:linear-gradient(145deg,#fff,#faf7ee)}
+    .entry h3{margin:0 0 12px;color:var(--green);font-size:16px}
+    .line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee7d8}
+    .line:first-of-type{border-top:0}.line span{color:var(--muted);font-size:12px}.line strong{font-size:14px;overflow-wrap:anywhere;text-align:right}
+    .copy{flex:0 0 auto;padding:7px 11px;border:1px solid #d4bd7d;border-radius:10px;background:#f8efd5;color:#284832;font-weight:700;cursor:pointer}
+    .launch{display:block;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:13px;background:linear-gradient(120deg,#0d432f,#23704f);color:#fff8e8;font-size:15px;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 8px 18px #103d2d22}
+    .launch:focus-visible,.method:focus-visible,.copy:focus-visible{outline:3px solid #c8a75d;outline-offset:3px}
+    .hint{margin:12px 0 0;padding:12px 13px;border-left:3px solid var(--gold);border-radius:8px;background:#f8f3e5;color:#56685a;font-size:12px;line-height:1.8}
+    .state{padding:18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+    .footer{text-align:center;padding:20px 8px 0;color:var(--muted);font-size:12px;line-height:1.8}
+    .footer a{color:var(--green);font-weight:700;text-decoration:none}
+    @media(max-width:440px){body{padding:12px 10px 26px}.brand{margin-bottom:12px}.methods{gap:8px}.method{min-height:102px;padding:11px 9px;gap:8px}.symbol{flex-basis:39px;height:39px;font-size:18px}.method strong{font-size:14px}.method small{font-size:11px}.method .chevron{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="brand"><div class="brand-mark" aria-hidden="true">☪</div><div><strong>শায়লা-আকরাম কেন্দ্রীয় জামে মসজিদ</strong><small>অনুদান ও সহযোগিতা</small></div></header>
+    <section class="hero"><span class="eyebrow">সহজ · নিরাপদ · যাচাইকৃত</span><h1>আপনার পছন্দের পেমেন্ট মাধ্যম</h1><p>নিচে প্রকাশিত সক্রিয় মাধ্যমগুলো থেকে নির্বাচন করুন। শুধু কর্তৃপক্ষের যুক্ত করা যাচাইকৃত তথ্যই দেখানো হবে।</p></section>
+    <section class="chooser" aria-labelledby="methodTitle"><h2 id="methodTitle">পেমেন্ট মাধ্যম নির্বাচন করুন</h2><p class="intro">আপনার সুবিধামতো বিকাশ, নগদ, রকেট অথবা ব্যাংক নির্বাচন করুন।</p><div id="paymentMethods" class="methods" aria-live="polite"><p class="state">প্রকাশিত পেমেন্ট তথ্য লোড হচ্ছে…</p></div></section>
+    <section id="paymentDetails" class="details" aria-live="polite" hidden></section>
+    <footer class="footer">পেমেন্টের আগে প্রাপকের নাম ও নম্বর মিলিয়ে নিন। PIN বা OTP কাউকে জানাবেন না।<br><a href="index.html#module-13">মূল ওয়েবসাইটের দান পেজে ফিরে যান</a></footer>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script type="module" src="payment-selector.js?v=20261130-qr-selector1"></script>
+</body>
+</html>
