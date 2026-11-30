@@ -1,7 +1,8 @@
+import { PAYMENT_LOGOS } from './payment-logos.js?v=20261130-official-assets3';
 const labels={
- bkash:{name:'বিকাশ',subtitle:'মোবাইল ব্যাংকিং',icon:'ব',logo:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png',className:'bkash',package:'com.bKash.customerapp',store:'https://play.google.com/store/apps/details?id=com.bKash.customerapp'},
- nagad:{name:'নগদ',subtitle:'মোবাইল ব্যাংকিং',icon:'ন',logo:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/nagad.png',className:'nagad',package:'com.konasl.nagad',store:'https://play.google.com/store/apps/details?id=com.konasl.nagad'},
- rocket:{name:'রকেট',subtitle:'মোবাইল ব্যাংকিং',icon:'র',logo:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/rocket.png',className:'rocket',package:'com.dbbl.mbs.apps.main',store:'https://play.google.com/store/apps/details?id=com.dbbl.mbs.apps.main'},
+ bkash:{name:'বিকাশ',subtitle:'মোবাইল ব্যাংকিং',icon:'ব',logo:PAYMENT_LOGOS.bkash,className:'bkash',package:'com.bKash.customerapp',store:'https://play.google.com/store/apps/details?id=com.bKash.customerapp'},
+ nagad:{name:'নগদ',subtitle:'মোবাইল ব্যাংকিং',icon:'ন',logo:PAYMENT_LOGOS.nagad,className:'nagad',package:'com.konasl.nagad',store:'https://play.google.com/store/apps/details?id=com.konasl.nagad'},
+ rocket:{name:'রকেট',subtitle:'মোবাইল ব্যাংকিং',icon:'র',logo:PAYMENT_LOGOS.rocket,className:'rocket',package:'com.dbbl.mbs.apps.main',store:'https://play.google.com/store/apps/details?id=com.dbbl.mbs.apps.main'},
  bank:{name:'ব্যাংক',subtitle:'ব্যাংক ট্রান্সফার',icon:'🏦',className:'bank'}
 };
 const root=document.getElementById('paymentMethods');
