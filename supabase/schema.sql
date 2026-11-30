@@ -706,6 +706,7 @@ create table if not exists public.site_donation_settings (
   id text primary key default 'default' check (id='default'),
   intro_text text not null default 'মসজিদের কার্যক্রম ও উন্নয়নে আপনার অনুদান স্বাগত। নিচে প্রকাশিত অনুমোদিত পেমেন্ট তথ্য ব্যবহার করে অনুদান পাঠাতে পারবেন।',
   notice_text text not null default 'লেনদেন সম্পন্ন করার আগে প্রাপকের নাম ও নম্বর মিলিয়ে নিন। টাকা পাঠানোর পর ট্রানজেকশন আইডি সংরক্ষণ করুন।',
+  content_config jsonb not null default '{}'::jsonb,
   updated_by uuid references auth.users(id),
   updated_at timestamptz not null default now()
 );
@@ -730,6 +731,61 @@ create policy site_donation_settings_admin_update on public.site_donation_settin
 grant select on public.site_donation_settings to anon,authenticated;
 grant insert,update on public.site_donation_settings to authenticated;
 insert into public.site_donation_settings(id) values ('default') on conflict (id) do nothing;
+-- Public donation submissions are private until an administrator reviews them.
+create table if not exists public.donation_submissions (
+ id uuid primary key default gen_random_uuid(),
+ donor_name text not null check(length(trim(donor_name)) between 2 and 120),
+ donor_phone text,
+ fund_category text not null check(length(trim(fund_category)) between 1 and 120),
+ amount numeric(12,2) not null check(amount>0 and amount<=10000000),
+ payment_method text not null check(payment_method in ('bkash','nagad','rocket','bank','qr')),
+ transaction_id text not null check(length(trim(transaction_id)) between 4 and 120),
+ note text,
+ status text not null default 'pending' check(status in ('pending','verified','rejected')),
+ admin_note text,
+ reviewed_by uuid references auth.users(id),
+ reviewed_at timestamptz,
+ created_at timestamptz not null default now()
+);
+create unique index if not exists donation_submissions_payment_tx_unique on public.donation_submissions(payment_method,lower(trim(transaction_id)));
+create index if not exists donation_submissions_status_created_idx on public.donation_submissions(status,created_at desc);
+alter table public.donation_submissions enable row level security;
+drop policy if exists donation_submissions_public_insert on public.donation_submissions;
+create policy donation_submissions_public_insert on public.donation_submissions for insert to anon,authenticated with check (
+ status='pending' and length(trim(donor_name)) between 2 and 120
+ and length(trim(fund_category)) between 1 and 120 and amount>0 and amount<=10000000
+ and payment_method in ('bkash','nagad','rocket','bank','qr')
+ and length(trim(transaction_id)) between 4 and 120
+ and length(coalesce(donor_phone,''))<=32 and length(coalesce(note,''))<=1000
+ and admin_note is null and reviewed_by is null and reviewed_at is null
+);
+drop policy if exists donation_submissions_admin_read on public.donation_submissions;
+create policy donation_submissions_admin_read on public.donation_submissions for select to authenticated using (
+ public.has_access(array['super_admin','admin','website_admin'],null) or public.module_record_access('m88','mosque',false)
+);
+drop policy if exists donation_submissions_admin_update on public.donation_submissions;
+create policy donation_submissions_admin_update on public.donation_submissions for update to authenticated
+ using (public.has_access(array['super_admin','admin','website_admin'],null) or public.module_record_access('m88','mosque',true))
+ with check ((public.has_access(array['super_admin','admin','website_admin'],null) or public.module_record_access('m88','mosque',true)) and status in ('pending','verified','rejected') and (reviewed_by is null or reviewed_by=(select auth.uid())));
+grant insert on public.donation_submissions to anon,authenticated;
+grant select,update on public.donation_submissions to authenticated;
+create or replace function public.guard_donation_submission_review() returns trigger language plpgsql set search_path=public as $
+begin
+ if new.donor_name is distinct from old.donor_name or new.donor_phone is distinct from old.donor_phone
+ or new.fund_category is distinct from old.fund_category or new.amount is distinct from old.amount
+ or new.payment_method is distinct from old.payment_method or new.transaction_id is distinct from old.transaction_id
+ or new.note is distinct from old.note or new.created_at is distinct from old.created_at then
+ raise exception 'Donation submission details are immutable after submission.';
+ end if;
+ if new.status is distinct from old.status then
+  if new.status not in ('verified','rejected') then raise exception 'Review status must be verified or rejected.'; end if;
+  new.reviewed_at=coalesce(new.reviewed_at,now());
+ end if;
+ return new;
+end $;
+drop trigger if exists donation_submission_review_guard on public.donation_submissions;
+create trigger donation_submission_review_guard before update on public.donation_submissions for each row execute function public.guard_donation_submission_review();
+
 
 -- QR uploads are stored in the public site-media bucket, under a website-only path.
 drop policy if exists site_donation_qr_upload on storage.objects;
