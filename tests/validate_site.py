@@ -668,6 +668,8 @@ assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'd
 
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
 assert 'donation-purpose-grid' in html and 'donation-floating-cta' in html and 'donation-public.js?v=20261129-donation-experience1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
+assert '#detailItems.donation-public-root{display:block!important' in html, 'Donation: public module root must override the generic two-column detail grid'
+assert 'donation-copy-amount' in donation_page and 'copyValue(String(selectedDonationAmount)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
