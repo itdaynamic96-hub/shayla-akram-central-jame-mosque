@@ -56,7 +56,7 @@ The Admin Panel dashboard layout is controlled by the Super Admin from the **ড
 
 
 
-Read Aloud supports Arabic and Bengali using installed browser/device voices only via the native Speech Synthesis API. It does not silently fall back to the robotic eSpeak voice: if the requested language voice is unavailable, the player displays a clear message asking the user to install that language's Text-to-Speech voice. Voice quality and availability depend on the operating system and browser.
+Read-aloud buttons are intentionally disabled on public content cards at the site owner's request. Existing share controls remain available.
 
 
 ## দান ও অনুদান পেজ
