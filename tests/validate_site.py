@@ -681,6 +681,8 @@ donation_labels_migration=(ROOT/'supabase/migrations/20261130203000_donation_bui
 assert all(x in donation_page for x in ('submission_transaction_label','payment_recipient_label','faq_kicker','transparency_note')), 'Donation: all donor form, payment and transparency labels must be database-driven'
 assert all(x in donation_admin for x in ('submission_transaction_label','payment_recipient_label','faq_kicker','transparency_note')), 'Donation: Admin Panel must expose every donor form and payment detail label'
 assert 'transparency' in donation_labels_migration and 'method_bkash_label' in donation_labels_migration, 'Donation: existing page settings must be upgraded with the transparency section and editable method labels'
+donation_form_labels_migration=(ROOT/'supabase/migrations/20261130210000_donation_form_and_payment_labels.sql').read_text(encoding='utf-8')
+assert all(x in donation_form_labels_migration for x in ('submission_transaction_label','payment_recipient_label','section_order')), 'Donation: existing settings must seed all editable donor form labels and the intended section order'
 
 
 
