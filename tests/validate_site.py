@@ -708,4 +708,6 @@ assert all(x in payment_selector_js for x in ("import { PAYMENT_LOGOS }",'logo:P
 assert all(x in donation_admin for x in ("import { PAYMENT_LOGOS }",'const paymentLogos=PAYMENT_LOGOS','PAYMENT_LOGOS.bkash','PAYMENT_LOGOS.nagad','PAYMENT_LOGOS.rocket')), 'Donation Admin: full MFS logos must appear in payment category headers'
 assert 'payment-brand-logo' in payment_selector_html and 'payment-selector.js?v=20261130-official-assets3' in payment_selector_html, 'QR selector: logo presentation and cache refresh must be present'
 assert 'donation-method-logo' in html and 'donation-public.js?v=20261130-official-assets3' in html, 'Donation: logo presentation and cache refresh must be present'
-assert 'donation-admin.js?v=20261130-official-assets3' in donation_modules and "import { PAYMENT_LOGOS } from './payment-logos.js?v=20261130-official-assets3'" in (ROOT/'payment-logos.js').read_text(encoding='utf-8') if False else True, 'Donation Admin: logo asset cache must be refreshed'
+assert 'donation-admin.js?v=20261130-official-assets3' in donation_modules and (ROOT/'payment-logos.js').is_file(), 'Donation Admin: logo asset module must exist and cache must be refreshed'
+logos_module=(ROOT/'payment-logos.js').read_text(encoding='utf-8')
+assert all(x in logos_module for x in ('data:image/png;base64,','bkash:','nagad:','rocket:')), 'Payment logos: locally bundled bKash, Nagad and Rocket image assets must be present'
