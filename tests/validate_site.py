@@ -202,34 +202,16 @@ assert 'hasAccountModule' in (ROOT/'accounts.html').read_text(encoding='utf-8'),
 assert "account_module_permission(institution,array['m48'],true)" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Budget writes must require the budget module grant'
 assert "account_module_permission(split_part(name,'/',1),array['m42','m43','m44','m45','m49'],true)" in (ROOT/'supabase/module-permissions.sql').read_text(encoding='utf-8'), 'Receipt uploads must require the receipt module grant'
 
-# Use installed browser/device speech voices only; never fall back to robotic eSpeak.
-reader_js=(ROOT/'read-aloud.js').read_text(encoding='utf-8')
-assert 'const findNativeVoice=async language=>' in reader_js and '.getVoices()' in reader_js, 'Read Aloud: device-native voices must be searched'
-assert "startsWith(prefix)" in reader_js and "const prefix=language==='ar'?'ar':'bn'" in reader_js, 'Read Aloud: native voices must match the requested language'
-assert 'রোবোটিক বিকল্প ভয়েস চালানো হয়নি।' in reader_js and 'getEspeak' not in reader_js and 'spellophone' not in reader_js, 'Read Aloud: no robotic fallback when native language voice is missing'
-assert 'ভাষার ডিভাইস ভয়েস খোঁজা হচ্ছে' in reader_js and 'শুনতে বোতাম চাপুন।' in reader_js, 'Read Aloud: status must clearly change on play'
-assert 'window.speechSynthesis.speak(utterance)' in reader_js and 'window.speechSynthesis.cancel()' in reader_js, 'Read Aloud: native speech must support playback and cancellation'
-# Enterprise Premium additions: browser-local Bengali male read-aloud and monthly chanda workflow.
+# The site owner requested removal of the Arabic/Bengali read-aloud button.
 reader_js=(ROOT/'read-aloud.js').read_text(encoding='utf-8')
 reader_check=subprocess.run(['node','--check','--input-type=module'],input=reader_js,text=True,capture_output=True)
-assert reader_check.returncode==0, f'Read Aloud JS syntax error: {reader_check.stderr}'
-assert "const isArabic=/[\\u0600-\\u06FF" in reader_js and "const isBengali=/[\\u0980-\\u09FF" in reader_js, 'Read Aloud: Unicode language ranges must be real regex escapes, not literal backslash-u text'
+assert reader_check.returncode==0, f'Share client JS syntax error: {reader_check.stderr}'
+assert 'আরবি ও বাংলায় শুনুন' not in reader_js and "box.className='nexora-read-aloud'" not in reader_js, 'Read Aloud: Arabic/Bengali listen button must be removed from rendered cards'
+assert 'const addCardReader = card =>' in reader_js and 'addShareControl(card)' in reader_js, 'Share: keep share control while removing read-aloud controls'
 for page_name in ('index.html','admin.html','accounts.html'):
     page_source=(ROOT/page_name).read_text(encoding='utf-8')
-    assert './read-aloud.js?v=20261127-native-only1' in page_source, f'Read Aloud: updated cloud Bengali client is not loaded by {page_name}'
-    assert 'supabase-config.js' in page_source, f'Read Aloud: Supabase public configuration is missing from {page_name}'
+    assert './read-aloud.js?v=20261130-share-only1' in page_source, f'Share client cache key is stale in {page_name}'
     assert 'id="readAloud"' not in page_source, f'Read Aloud: page-wide floating control must not be in {page_name}'
-    assert 'spellophone.iife.js' not in page_source, f'Read Aloud: obsolete TTS engine must not load in {page_name}'
-    assert 'SpeechSynthesisUtterance' not in page_source, f'Read Aloud: duplicated inline speech engine remains in {page_name}'
-for selector in ('.article-card','.published-content','.quran-ayah','.hadith-card','.knowledge-card','.detailcard'):
-    assert selector in reader_js, f'Read Aloud: missing content coverage for {selector}'
-assert "const prefix=language==='ar'?'ar':'bn'" in reader_js and 'utterance.lang=voice.lang' in reader_js, 'Read Aloud: Arabic and Bengali chunks must use matching native voices'
-assert '.asbab-card' in reader_js and 'আরবি ও বাংলায় শুনুন' in reader_js, 'Read Aloud: Quran, hadith, tafsir and Asbab al-Nuzul content must be included'
-assert '@spelling-creator/spellophone' not in reader_js, 'Read Aloud: robotic third-party TTS fallback must be removed'
-assert 'createSvaraEngine' not in reader_js and '১.৯৫ জিবি' not in reader_js and 'WebGPU' not in reader_js, 'Read Aloud: obsolete multi-GB Svara/WebGPU model must no longer be required'
-assert 'window.speechSynthesis.speak(utterance)' in reader_js and 'window.speechSynthesis.pause()' in reader_js, 'Read Aloud: native voice playback and pause must be supported'
-assert 'পড়া বিরতিতে আছে।' in reader_js and 'আবার পড়া হচ্ছে।' in reader_js and 'পড়া বন্ধ করা হয়েছে।' in reader_js, 'Read Aloud: playback controls are incomplete'
-assert 'MutationObserver' in reader_js, 'Read Aloud: dynamically loaded module content must be scanned'
 assert '.nexora-share' in reader_js, 'Share: every supported post and ayah needs a share control'
 assert 'navigator.share' in reader_js and 'navigator.clipboard' in reader_js, 'Share: native share and copy-link actions are required'
 for platform in ('facebook.com/sharer','wa.me/?text=','t.me/share/url','twitter.com/intent/tweet','linkedin.com/sharing/share-offsite','mailto:'):
@@ -238,8 +220,7 @@ assert '.quran-ayah' in reader_js and '.hadith-card' in reader_js, 'Share: Quran
 assert "'.video-card'" in reader_js and "'.content-slot.video-card'" in reader_js, 'Share: every video gallery card must receive a share control'
 assert 'aria-expanded' in reader_js and 'hidden' in reader_js, 'Share: platform menu must be expandable and accessible'
 assert 'GOOGLE_TTS_API_KEY' not in reader_js and 'functions/v1/bengali-tts' not in reader_js, 'Read Aloud: browser must not depend on Google TTS or Supabase secrets'
-assert 'installed browser/device voices only' in (ROOT/'README.md').read_text(encoding='utf-8'), 'Read Aloud: README must document native-only voices'
-assert 'Arabic and Bengali' in (ROOT/'README.md').read_text(encoding='utf-8'), 'Read Aloud: README must document Arabic and Bengali voice support'
+assert 'Read-aloud buttons are intentionally disabled' in (ROOT/'README.md').read_text(encoding='utf-8'), 'Read Aloud: README must document the removal requested by the site owner'
 assert (ROOT/'read-aloud.js').exists(), 'Read Aloud: client script is missing'
 chanda_js=(ROOT/'chanda-admin.js').read_text(encoding='utf-8')
 subprocess.run(['node','--check','--input-type=module'],input=chanda_js,text=True,capture_output=True,check=True)
@@ -503,7 +484,7 @@ assert 'admin_dashboard_settings_updated_by_idx' in hardening_sql, 'Admin dashbo
 admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert 'dashboardSettingsOpen=true' in admin_modules and 'settingsPanel.hidden=!dashboardSettingsOpen' in admin_modules, 'Dashboard settings panel must remain open after saving'
 assert "dashboardSettingsNotice='সফলভাবে সংরক্ষিত হয়েছে।'" in admin_modules, 'Dashboard save success must remain visible after dashboard rerender'
-assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
+assert 'admin-modules.js?v=20261130-page-builder1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin dashboard settings cache key must be refreshed'
 
 # Website Admin: each writable website module has its own concise field schema.
 admin_modules_text=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
@@ -529,7 +510,7 @@ admin_modules_private=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "['file_url','প্রতিবেদন ফাইল','private-file']" in admin_modules_private, 'Admin reports must use private-file field type'
 assert "supabase.storage.from('private-module-files').createSignedUrl(path,300)" in admin_modules_private, 'Private report downloads must use short-lived signed URLs'
 assert "kind==='video'?52428800" in admin_modules_private, 'Video upload validation must match the 50 MB Storage bucket limit'
-assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
+assert 'admin-modules.js?v=20261130-page-builder1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin private report storage cache key must be refreshed'
 
 
 # User list loader must retain DOM nodes while Admin shell temporarily detaches legacy panels.
@@ -637,7 +618,7 @@ assert r'/\.(mp4|m4v|mov|webm|ogv|ogg)(?:$)/i' in youtube_js, 'YouTube: direct v
 assert 'চ্যানেল এখনো সংযুক্ত হয়নি' in youtube_js and 'OAuth' not in youtube_js, 'YouTube: no-channel state must be clear and no OAuth connection is created yet'
 assert "r.data?.permission==='অনুমোদিত'" in youtube_js and ".eq('status','published')" in youtube_js, 'YouTube: only approved and published website video posts can be queued'
 assert 'enable row level security' in youtube_migration and "public.has_access(array['super_admin','admin','website_admin'],null)" in youtube_migration, 'YouTube queue must be protected by RLS and admin-role policies'
-assert 'admin-modules.js?v=20261129-bank-selects-fix1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
+assert 'admin-modules.js?v=20261130-page-builder1' in (ROOT/'admin.html').read_text(encoding='utf-8'), 'Admin: YouTube Management module cache must be refreshed'
 
 
 # Website donation: each payment method has its own add-entry category and supports multiple records.
@@ -652,7 +633,7 @@ assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}'
 assert "from('site_donation_payment_options')" in donation_page and "from('site_donation_settings')" in donation_page, 'Donation: public page must use website-owned donation tables'
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
-assert "donation-public.js?v=20261130-page-builder1" in html, 'Donation: public page cache must refresh'
+assert "donation-public.js?v=20261130-royal-premium-tabs3" in html, 'Donation: public page cache must refresh'
 assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261130-page-builder1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
 assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
 assert all(x in donation_admin for x in ("fillAccountKinds(row)","bankDatasetUrls","raw.githubusercontent.com/MdHRShohel/bd-bank-routing","b.branches","br.routing","branches.length.toLocaleString('bn-BD')")), 'Donation: bank form must always render all account kinds and load all branch records with a fallback data source'
@@ -683,7 +664,7 @@ assert all(x in donation_admin for x in ('submission_transaction_label','payment
 assert 'transparency' in donation_labels_migration and 'method_bkash_label' in donation_labels_migration, 'Donation: existing page settings must be upgraded with the transparency section and editable method labels'
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
 assert all(x in donation_page for x in ("role','tablist'","role','tab'","role','tabpanel'","panel.hidden=!active","activate(panels[0].type)")), 'Donation: payment methods must use accessible single-selection tabs and show only the selected method'
-assert 'donation-method-panel[hidden]{display:none!important}' in html and 'donation-method-tile.is-active' in html and '20261130-royal-tabs1' in html, 'Donation: Royal Islamic premium selector styles and cache version must be present'
+assert 'donation-method-panel[hidden]{display:none!important}' in html and 'donation-method-tile.is-active' in html and 'donation-royal-premium-payment-v2' in html, 'Donation: Royal Islamic premium selector styles and cache version must be present'
 donation_form_labels_migration=(ROOT/'supabase/migrations/20261130210000_donation_form_and_payment_labels.sql').read_text(encoding='utf-8')
 assert all(x in donation_form_labels_migration for x in ('submission_transaction_label','payment_recipient_label','section_order')), 'Donation: existing settings must seed all editable donor form labels and the intended section order'
 
