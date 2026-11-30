@@ -1,4 +1,4 @@
-const PAYMENT_LOGOS={bkash:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/bkash.png',nagad:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/nagad.png',rocket:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/main/logos/png/rocket.png'};
+import { PAYMENT_LOGOS } from './payment-logos.js?v=20261130-official-assets3';
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node};
 const DEFAULT_CONTENT={
  hero_kicker:'আপনার সহযোগিতা · আমাদের সম্মিলিত অঙ্গীকার',hero_title:'আপনার অনুদানে সমৃদ্ধ হোক আমাদের মসজিদ',hero_button:'এখনই অনুদান দিন ↓',
