@@ -663,7 +663,7 @@ assert all(x in donation_page for x in ('submission_transaction_label','payment_
 assert all(x in donation_admin for x in ('submission_transaction_label','payment_recipient_label','transparency_note')), 'Donation: Admin Panel must expose every donor form and payment detail label'
 assert 'transparency' in donation_labels_migration and 'method_bkash_label' in donation_labels_migration, 'Donation: existing page settings must be upgraded with the transparency section and editable method labels'
 donation_page=(ROOT/'donation-public.js').read_text(encoding='utf-8')
-assert all(x in donation_page for x in ("role','tablist'","role','tab'","role','tabpanel'","panel.hidden=!active","activate(panels[0].type)")), 'Donation: payment methods must use accessible single-selection tabs and show only the selected method'
+assert all(x in donation_page for x in ("role','tablist'","role','tab'","role','tabpanel'","panel.hidden=!active","activate(panels.some(x=>x.type===requested)?requested:panels[0].type)")), 'Donation: payment methods must use accessible single-selection tabs and show only the selected method'
 
 assert 'appendFaq' not in donation_page and 'faq_title' not in donation_page and 'সাধারণ জিজ্ঞাসা' not in donation_page, 'Donation: FAQ section must be removed from the public page'
 assert "['faq_title'" not in donation_admin and "faq:'সাধারণ জিজ্ঞাসা'" not in donation_admin, 'Donation: FAQ must be removed from the page editor'
