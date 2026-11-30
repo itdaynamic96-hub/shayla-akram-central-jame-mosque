@@ -643,12 +643,12 @@ assert 'id="donationType"' not in donation_admin and 'একই মাধ্য�
 assert "add constraint site_donation_payment_options_method_type_check" in donation_migration and "'rocket'" in donation_migration, 'Donation: Rocket must be a distinct supported payment type'
 assert "drop index if exists public.site_donation_single_public_qr_idx" in donation_migration, 'Donation: multiple published QR records must be allowed'
 assert "public.module_record_access('m88','mosque',true)" in (ROOT/'supabase/migrations/20261129200000_website_donation_admin.sql').read_text(encoding='utf-8'), 'Donation: write policies must remain protected by website Admin permissions'
-assert all(x in donation_page for x in ('donation-purpose-grid','donation-verse-card','donation-thanks-card','donation-floating-cta','donation-payment-methods')), 'Donation: public page must show purpose cards, Quran inspiration, gratitude and sticky payment CTA'
+assert all(x in donation_page for x in ('donation-verse-card','donation-thanks-card','donation-floating-cta','donation-payment-methods')), 'Donation: public page must show Quran inspiration, gratitude and sticky payment CTA'
 assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in donation_page, 'Donation: amount selection must match the demo two-column giving layout with impact panel'
 assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
 
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
-assert 'donation-purpose-grid' in html and 'donation-floating-cta' in html and 'donation-public.js?v=20261130-royal-premium-tabs4' in html, 'Donation: premium responsive public experience styles and cache version must be present'
+assert 'donation-floating-cta' in html and 'donation-public.js?v=20261130-royal-premium-tabs4' in html, 'Donation: premium responsive public experience styles and cache version must be present'
 assert '#detailItems.donation-public-root{display:block!important' in html, 'Donation: public module root must override the generic two-column detail grid'
 assert 'donation-copy-amount' in donation_page and 'copyValue(String(chosen)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
 donation_builder_migration=(ROOT/'supabase/migrations/20261130200000_donation_page_builder_and_submissions.sql').read_text(encoding='utf-8')
@@ -685,3 +685,8 @@ admin_modules=(ROOT/'admin-modules.js').read_text(encoding='utf-8')
 assert "menu_action" in admin_modules and "বিদ্যমান মেনুর নাম পরিবর্তন" in admin_modules, 'Admin: menu module must offer an explicit rename action'
 assert "d.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'" in html and "group.name=name" in html, 'Navigation: published admin records must rename an existing top-level menu group'
 assert "m.n===8&&data.menu_action==='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.parent_menu" in admin_modules and "m.n===8&&data.menu_action!=='বিদ্যমান মেনুর নাম পরিবর্তন'&&!data.target_url" in admin_modules, 'Admin: menu URL must be optional only when renaming an existing menu'
+
+assert "sections:{purpose:false" in donation_page and "section_order:['verse'" in donation_page, 'Donation: potential donation purpose section must be disabled by default'
+assert "const sections={verse:" in donation_page and "fund_category:fundValue" in donation_page and "fundWrap" not in donation_page, 'Donation: public page must remove purpose cards and donor fund selector, using a general donation category'
+assert "['purpose_title'" not in donation_admin and "['purpose_cards'" not in donation_admin and "sectionLabels={purpose:" not in donation_admin, 'Donation: admin page editor must remove potential purpose section controls'
+assert 'রকেট নম্বর ১১ অথবা ১২ সংখ্যার' in donation_admin, 'Donation: supplied 11-digit mobile number may be configured for Rocket without rejecting it'
