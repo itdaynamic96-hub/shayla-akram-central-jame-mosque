@@ -652,8 +652,8 @@ assert '{"name":"দান ও অনুদান","ids":[],"url":"#module-13"}'
 assert "from('site_donation_payment_options')" in donation_page and "from('site_donation_settings')" in donation_page, 'Donation: public page must use website-owned donation tables'
 assert "from('account_payment_methods')" not in donation_page and "from('donation_payment_options')" not in donation_page, 'Donation: public page must not depend on Accounts payment methods or views'
 assert all(x in donation_page for x in ("method_type==='bank'","method_type==='bkash'","method_type==='rocket'","method_type==='nagad'","method_type==='qr'")), 'Donation: bank, bKash, Rocket, Nagad and QR sections must be supported'
-assert "donation-public.js?v=20261129-donation-experience1" in html, 'Donation: public page cache must refresh'
-assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261129-bank-selects-fix1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
+assert "donation-public.js?v=20261130-page-builder1" in html, 'Donation: public page cache must refresh'
+assert "['দান ও অনুদান ব্যবস্থাপনা'" in donation_modules and "m.n===88" in donation_modules and "donation-admin.js?v=20261130-page-builder1" in donation_modules, 'Donation: a dedicated website Admin Panel module must be available'
 assert all(x in donation_admin for x in ("data-add-type","type:'bkash'","type:'rocket'","type:'nagad'","type:'qr'","type:'bank'","rows.filter(r=>r.method_type===m.type)","data-delete","data-publish","data-active","8*1024*1024")), 'Donation: Admin Panel must have separate entry management for every payment category'
 assert all(x in donation_admin for x in ("fillAccountKinds(row)","bankDatasetUrls","raw.githubusercontent.com/MdHRShohel/bd-bank-routing","b.branches","br.routing","branches.length.toLocaleString('bn-BD')")), 'Donation: bank form must always render all account kinds and load all branch records with a fallback data source'
 assert donation_admin.index('fillAccountKinds(row)') < donation_admin.index('await loadBankDirectory()'), 'Donation: account kinds must render independently before the remote bank dataset finishes loading'
@@ -667,9 +667,16 @@ assert 'donation-giving-layout' in donation_page and 'donation-impact-box' in do
 assert 'পরবর্তী ধাপ দেখুন' in donation_page and 'donation-continue-btn' in donation_page, 'Donation: amount selection must include a clear next-step action to payment methods'
 
 assert 'স্বচ্ছতার প্রতিশ্রুতি' in donation_page and 'অনুমানভিত্তিক সংগ্রহের পরিমাণ' in donation_page, 'Donation: public page must not fabricate fundraising totals or disclose donor data'
-assert 'donation-purpose-grid' in html and 'donation-floating-cta' in html and 'donation-public.js?v=20261129-donation-experience1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
+assert 'donation-purpose-grid' in html and 'donation-floating-cta' in html and 'donation-public.js?v=20261130-page-builder1' in html, 'Donation: premium responsive public experience styles and cache version must be present'
 assert '#detailItems.donation-public-root{display:block!important' in html, 'Donation: public module root must override the generic two-column detail grid'
-assert 'donation-copy-amount' in donation_page and 'copyValue(String(selectedDonationAmount)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
+assert 'donation-copy-amount' in donation_page and 'copyValue(String(chosen)' in donation_page, 'Donation: selected donation amount must be copyable for manual bank/mobile-app transfers'
+donation_builder_migration=(ROOT/'supabase/migrations/20261130200000_donation_page_builder_and_submissions.sql').read_text(encoding='utf-8')
+assert "content_config jsonb not null default '{}'::jsonb" in donation_builder_migration and "public.donation_submissions" in donation_builder_migration, 'Donation: editable page config and donor submission schema migration must be present'
+assert all(x in donation_page for x in ('content_config','donation_submissions','transaction_id','status:\'pending\'','section_order','hero_image_url','theme_primary')), 'Donation: public page must render database-driven content and accept transaction proof submissions'
+assert all(x in donation_admin for x in ('donationPageBuilderForm','collectPageContent','donationSubmissions','data-review','content_config','section_order','theme_accent')), 'Donation: Admin Panel must edit all page sections and review donor submissions'
+assert all(x in donation_builder_migration for x in ('enable row level security','donation_submissions_public_insert','donation_submissions_admin_read','donation_submissions_admin_update','guard_donation_submission_review','grant insert on public.donation_submissions to anon,authenticated')), 'Donation: donor submissions must be private, review-gated and protected by RLS and explicit Data API grants'
+assert 'content_config jsonb not null default' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8') and 'create table if not exists public.donation_submissions' in (ROOT/'supabase/schema.sql').read_text(encoding='utf-8'), 'Donation: baseline schema must include page builder and submission workflow'
+assert 'donation-admin.js?v=20261130-page-builder1' in (ROOT/'admin-modules.js').read_text(encoding='utf-8'), 'Donation: Admin Panel must load the current page builder bundle'
 
 
 # Navigation: keep all top-level menu buttons on one horizontally scrollable row.
